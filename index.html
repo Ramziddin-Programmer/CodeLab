@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CodeLab</title>
+<meta name="theme-color" content="#020617">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--key:42px;--keyfont:17px;--font:17px;--lh:27px}
+*{box-sizing:border-box}
+html{scroll-padding-bottom:130px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#fff;padding:0 env(safe-area-inset-right) 130px env(safe-area-inset-left)}
+header{padding:12px;background:#020617;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+h1{font-size:19px;margin:0}
+button{font-family:inherit;cursor:pointer}
+.mode{padding:11px 14px;border-radius:999px;border:0;font-weight:800;background:#334155;color:#fff;font-size:14px}
+.mode.on{background:#2563eb}
+#status{font-size:13px;color:#cbd5e1}
+.bar{display:flex;gap:6px;padding:8px;flex-wrap:wrap;background:#1e293b}
+.bar button{flex:1 1 auto;padding:12px 13px;border-radius:12px;border:0;background:#475569;color:#fff;font-size:15px;font-weight:700}
+.bar.sub{background:none;padding:8px 10px 0}
+.bar.sub button{flex:0 1 auto;padding:9px 11px;font-size:13px;background:#334155}
+.bar button.green{background:#16a34a}
+.bar button.blue{background:#2563eb}
+.label{padding:8px 10px 0;font-weight:800}
+#files{display:flex;gap:6px;padding:10px;overflow-x:auto;background:#020617;border-bottom:2px solid #38bdf8}
+.file{display:flex;align-items:center;flex:0 0 auto;background:#1e293b;border-radius:10px;border:2px solid #475569;white-space:nowrap;overflow:hidden}
+.file.on{border-color:#38bdf8;background:#2563eb}
+.file button{background:none;border:0;color:#fff;font-size:15px;padding:10px 12px}
+.file button.del{padding:10px 10px 10px 4px;color:#fca5a5;font-weight:800}
+#edWrap{display:flex;height:300px;min-height:100px;background:#020617;border:2px solid #334155;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:var(--font);line-height:var(--lh)}
+#edWrap:focus-within{border-color:#38bdf8}
+#gutter{flex:0 0 auto;min-width:40px;padding:12px 6px 80px 4px;text-align:right;color:#475569;overflow:hidden;white-space:pre;user-select:none;-webkit-user-select:none;border-right:1px solid #1e293b}
+#edBox{position:relative;flex:1;min-width:0}
+#hl,#ed{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;border:0;border-radius:0;padding:12px;font:inherit;line-height:var(--lh);letter-spacing:0;white-space:pre;tab-size:4;-moz-tab-size:4}
+#hl{overflow:hidden;color:#e2e8f0;pointer-events:none}
+#hl .pad{display:inline-block;min-width:100%;padding:0 60px 80px 0}
+#ed{background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff;outline:none;resize:none;overflow:auto}
+#ed::selection{background:rgba(56,189,248,.35)}
+.nohl #ed{color:#fef08a;-webkit-text-fill-color:#fef08a}
+.nohl #hl{display:none}
+#sugPop{display:none;position:absolute;z-index:5;overflow-y:auto;background:#1f2937;border:1px solid #4b5563;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.6);font-size:15px;line-height:1}
+#sugPop button{display:flex;gap:8px;align-items:center;width:100%;height:36px;padding:0 10px;border:0;background:none;color:#e2e8f0;font:inherit;line-height:1;text-align:left;white-space:nowrap}
+#sugPop button.sel{background:#04395e}
+#sugPop i{font-style:normal;color:#94a3b8}
+#sugPop b{color:#38bdf8}
+#sugPop small{flex:1;min-width:0;text-align:right;color:#94a3b8;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.t{color:#7dd3fc}.a{color:#fbbf24}.s{color:#86efac}.c{color:#64748b;font-style:normal}.k{color:#c4b5fd}.n{color:#fdba74}.b{color:#67e8f9}
+#modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;background:rgba(2,6,23,.88);padding:14px;overflow:auto}
+#modal.on{display:block}
+#modalBox{max-width:560px;margin:0 auto;background:#0f172a;border:2px solid #38bdf8;border-radius:16px;padding:12px}
+#modalHead{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:6px}
+#modalX{border:0;background:#334155;color:#fff;border-radius:10px;width:44px;height:44px;font-size:18px}
+.item{display:block;width:100%;text-align:left;padding:12px;margin:6px 0;border:0;border-radius:10px;background:#1e293b;color:#fff;font-size:15px}
+.item small{display:block;color:#94a3b8;margin-top:3px}
+.item.done{background:#064e3b}
+.grp{margin:14px 0 2px;color:#fbbf24;font-weight:800}
+#lessonCard{display:none;border:2px solid #a78bfa}
+#lessonTask{white-space:pre-wrap;margin:8px 0;line-height:1.5}
+#lessonBtns{display:flex;gap:6px;flex-wrap:wrap}
+#lessonBtns button{border:0;border-radius:10px;padding:11px 12px;background:#475569;color:#fff;font-weight:700;font-size:14px}
+#lessonBtns button.go{background:#16a34a}
+#lessonRes{white-space:pre-wrap;margin-top:8px;font-weight:700}
+#lessonBtns button.step{background:#7c3aed}
+.stepHead{color:#c4b5fd}
+.stepText{font-weight:400;line-height:1.5;margin-top:4px}
+.stepCode{background:#020617;color:#fef08a;border:1px solid #334155;border-radius:10px;padding:10px;margin:8px 0;overflow:auto;white-space:pre;font:400 14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.stepNav{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.stepNav button{border:0;border-radius:10px;padding:11px 12px;background:#475569;color:#fff;font-weight:700;font-size:14px}
+.stepNav button.go{background:#7c3aed}
+.card{background:#1e293b;margin:10px;padding:12px;border-radius:14px}
+.small{font-size:13px;color:#cbd5e1}
+#preview{width:100%;height:340px;background:#fff;border:0;border-radius:12px;margin-top:10px}
+#out{background:#000;color:#4ade80;padding:12px;border-radius:12px;min-height:110px;max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;margin-top:10px}
+#projName{padding:11px;border-radius:10px;border:0;width:100%;margin:8px 0;font-size:16px}
+.proj{display:flex;gap:6px;margin:5px 0}
+.proj button{border:0;border-radius:8px;background:#0f172a;color:#fff;padding:10px;font-size:14px;text-align:left}
+.proj button.open{flex:1}
+.proj button.del{color:#fca5a5;font-weight:800}
+#keys{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#111827;border-top:2px solid #f59e0b;padding:4px max(6px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+#keys.top{position:static;border-top:0;border-bottom:2px solid #f59e0b;padding:4px 6px}
+#keys.tight #snipRow,#keys.nosnip #snipRow{display:none}
+.row{display:flex;gap:5px;overflow-x:auto;padding:3px 0;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.row button{flex:0 0 auto;min-width:var(--key);height:var(--key);padding:0 10px;border-radius:9px;border:1px solid #4b5563;background:#1f2937;color:#fff;font-size:var(--keyfont);font-weight:700;white-space:nowrap}
+.row button.run{background:#16a34a;border-color:#16a34a}
+.row button.nav{background:#334155}
+.row button.snip{background:#7c3aed;font-size:calc(var(--keyfont) - 3px)}
+.row button.snip.py{background:#065f46}
+.row button.sug{background:#fbbf24;color:#111;border-color:#fbbf24;font-size:calc(var(--keyfont) - 3px)}
+#dlg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:200;background:rgba(2,6,23,.8);padding:8vh 14px 14px;overflow:auto}
+#dlg.on{display:block}
+#dlgBox{max-width:440px;margin:0 auto;background:#1e293b;border:2px solid #fbbf24;border-radius:16px;padding:14px}
+#dlgMsg{white-space:pre-wrap;line-height:1.5;word-break:break-word}
+#dlgIn{display:none;width:100%;margin-top:10px;padding:12px;font-size:16px;border:0;border-radius:10px}
+#dlgBtns{display:flex;gap:8px;margin-top:12px}
+#dlgBtns button{flex:1;border:0;border-radius:10px;padding:13px;font-size:15px;font-weight:800;background:#475569;color:#fff}
+#dlgBtns button.go{background:#2563eb}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:2px solid #475569;border-radius:10px;padding:12px 6px;font-size:14px;font-weight:700;background:#1e293b;color:#fff}
+.seg button.on{border-color:#38bdf8;background:#2563eb}
+</style></head><body>
+<header><h1>💻 CodeLab</h1>
+<button class="mode on" id="mF">Frontend</button>
+<button class="mode" id="mB">Backend (Python)</button>
+<span id="status">✅ Tayyor</span></header>
+<div class="bar">
+<button class="green" id="runBtn">▶ Run</button>
+<button class="blue" id="lessonsBtn">📘 Darslar</button>
+<button class="blue" id="samplesBtn">📦 Namunalar</button>
+<button id="saveBtn">💾 Saqlash</button>
+<button id="shareBtn">📤 Ulashish</button>
+<button id="setBtn">⚙️ Sozlamalar</button>
+</div>
+<div class="card" id="lessonCard"><b id="lessonTitle"></b><div id="lessonTask"></div><div id="lessonBtns"></div><div id="lessonRes"></div></div>
+<div class="label" style="color:#7dd3fc">📁 Fayllar — bosib och, ✕ bilan o'chir:</div>
+<div id="files"></div>
+<div class="bar sub">
+<button id="newBtn">+ Yangi fayl</button>
+<button id="renBtn">✏️ Nomini o'zgartirish</button>
+<button id="dlBtn">⬇ Yuklab olish</button>
+</div>
+<div class="label" style="color:#fbbf24" id="fname"></div>
+<div id="edWrap"><div id="gutter" aria-hidden="true">1</div><div id="edBox"><pre id="hl" aria-hidden="true"></pre><textarea id="ed" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" aria-label="Kod muharriri"></textarea><div id="sugPop"></div></div></div>
+<div class="card" id="prevCard"><b>👁️ Natija (Preview)</b><div class="small">Run ni bosganingda sayting shu oq oynada chiqadi</div><iframe id="preview" sandbox="allow-scripts allow-modals allow-forms"></iframe></div>
+<div class="card" id="outCard"><b id="outTitle">🖥️ Console</b><div id="out"></div></div>
+<div class="card"><b>📚 Saqlangan loyihalar</b><div id="savedList" class="small"></div><input id="projName" placeholder="Loyiha nomi: Mening saytim" autocomplete="off"><button class="mode on" style="width:100%" id="saveBtn2">💾 Shu nom bilan saqlash</button><div class="small" style="margin-top:8px">Yozganlaring avtomatik saqlanadi. Loyihalar faqat shu brauzerda turadi — muhim kodni «Yuklab olish» bilan ham saqlab qo'y.</div></div>
+
+<div id="modal"><div id="modalBox"><div id="modalHead"><b id="modalTitle"></b><button id="modalX" aria-label="Yopish">✕</button></div><div id="modalBody"></div></div></div>
+<div id="dlg"><div id="dlgBox" role="dialog" aria-modal="true"><div id="dlgMsg"></div><input id="dlgIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div id="dlgBtns"></div></div></div>
+
+<div id="keys">
+<div class="row" id="symRow"></div>
+<div class="row" id="snipRow"></div>
+</div>
+
+<script>
+/* ================= Holat ================= */
+var AUTO_KEY = 'codelab_auto', PROJ_KEY = 'codelab';
+var SKULPT = 'https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/';
+
+function defaults() {
+  return {
+    mode: 'F',
+    cur: { F: 'index.html', B: 'main.py' },
+    files: {
+      F: {
+        'index.html': '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title>Salom</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>Salom, o\'quvchi!</h1>\n  <p id="matn">Hali bosilmadi</p>\n  <button onclick="bosildi()">Meni bos</button>\n  <script src="script.js"><\/script>\n</body>\n</html>',
+        'style.css': 'body {\n  background: #f0f9ff;\n  font-family: sans-serif;\n  text-align: center;\n  padding: 30px;\n}\nh1 {\n  color: #2563eb;\n}\nbutton {\n  padding: 12px 20px;\n  background: #2563eb;\n  color: #fff;\n  border: 0;\n  border-radius: 12px;\n  font-size: 16px;\n}',
+        'script.js': 'console.log("Salom! Bu yozuv pastdagi Console da chiqadi");\n\nfunction bosildi() {\n  document.getElementById("matn").innerText = "Bosding! Zo\'r!";\n  console.log("Tugma bosildi");\n}'
+      },
+      B: {
+        'main.py': 'print("Salom, Dunyo!")\nism = "Ramziddin"\nprint("Mening ismim", ism)\n\nfor i in range(3):\n    print(i)\n\nyosh = 15\nif yosh >= 18:\n    print("Katta")\nelse:\n    print("Hali yosh")'
+      }
+    }
+  };
+}
+
+var S = loadAuto() || defaults();
+var storageOk = true;
+
+function validState(s) {
+  return s && s.files && s.files.F && s.files.B && s.cur &&
+    Object.keys(s.files.F).length && Object.keys(s.files.B).length;
+}
+function fixCur(s) {
+  ['F', 'B'].forEach(function (m) {
+    if (!(s.cur[m] in s.files[m])) s.cur[m] = Object.keys(s.files[m])[0];
+  });
+  if (s.mode !== 'F' && s.mode !== 'B') s.mode = 'F';
+  return s;
+}
+function loadAuto() {
+  try {
+    var s = JSON.parse(localStorage.getItem(AUTO_KEY) || 'null');
+    return validState(s) ? fixCur(s) : null;
+  } catch (e) { return null; }
+}
+
+var $ = function (id) { return document.getElementById(id); };
+var ed = $('ed'), out = $('out'), preview = $('preview');
+
+function setStatus(t) { $('status').textContent = t; }
+function now() { return new Date().toLocaleTimeString(); }
+
+/* ================= Sozlamalar (har bir telefonda alohida saqlanadi) ================= */
+var SET_KEY = 'codelab_settings';
+function defSettings() {
+  var w = Math.min(window.innerWidth || 360, (window.screen && screen.width) || 360);
+  return {
+    keys: w < 350 ? 's' : 'm',      // tugmalar o'lchami: s / m / l
+    font: w < 350 ? 15 : 17,        // kod shrifti, px
+    edH: 'm',                       // muharrir balandligi: s / m / l
+    hl: true,                       // rangli kod
+    snips: true,                    // tayyor kodlar qatori
+    top: !window.visualViewport     // panel muharrir tepasida (eski brauzerlarda avtomatik)
+  };
+}
+function loadCfg() {
+  var d = defSettings();
+  try {
+    var s = JSON.parse(localStorage.getItem(SET_KEY) || 'null');
+    if (s && typeof s === 'object') for (var k in d) if (typeof s[k] === typeof d[k]) d[k] = s[k];
+  } catch (e) {}
+  return d;
+}
+function saveCfg() { try { localStorage.setItem(SET_KEY, JSON.stringify(CFG)); } catch (e) {} }
+var CFG = loadCfg();
+function applyCfg() {
+  var r = document.documentElement.style, ks = { s: 36, m: 42, l: 52 }[CFG.keys] || 42;
+  r.setProperty('--key', ks + 'px');
+  r.setProperty('--keyfont', Math.round(ks * 0.4) + 'px');
+  r.setProperty('--font', CFG.font + 'px');
+  r.setProperty('--lh', Math.round(CFG.font * 1.6) + 'px');
+  var keys = $('keys'), wrap = $('edWrap');
+  keys.className = (CFG.top ? 'top' : '') + (CFG.snips ? '' : ' nosnip');
+  if (CFG.top) { if (keys.nextElementSibling !== wrap) wrap.parentNode.insertBefore(keys, wrap); }
+  else if (keys.parentNode !== document.body || keys.nextElementSibling) document.body.appendChild(keys);
+  wrap.className = CFG.hl ? '' : 'nohl';
+  renderHl();
+  layout();
+}
+
+/* ================= O'z oynalarimiz (prompt / confirm / alert o'rniga) ================= */
+// Har doim Promise qaytaradi: xabar -> true, tasdiq -> true/false, matn so'rash -> matn yoki null.
+function dialog(msg, o) {
+  o = o || {};
+  return new Promise(function (res) {
+    var d = $('dlg'), inp = $('dlgIn'), bt = $('dlgBtns'), isP = o.input != null;
+    $('dlgMsg').textContent = msg;
+    bt.innerHTML = '';
+    inp.style.display = isP ? 'block' : 'none';
+    inp.value = isP ? o.input : '';
+    function done(v) { d.className = ''; inp.onkeydown = null; inp.blur(); res(v); }
+    if ((isP || o.confirm) && o.cancel !== false) bt.appendChild(mkBtn(o.no || 'Bekor qilish', '', function () { done(isP ? null : false); }));
+    bt.appendChild(mkBtn(o.yes || 'OK', 'go', function () { done(isP ? inp.value : true); }));
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); done(inp.value); } };
+    d.className = 'on';
+    d.scrollTop = 0;
+    if (isP) { try { inp.focus(); inp.select(); } catch (e) {} }
+  });
+}
+function uiAlert(msg) { return dialog(msg); }
+function uiConfirm(msg, yes) { return dialog(msg, { confirm: true, yes: yes || 'Ha' }); }
+function uiPrompt(msg, def) { return dialog(msg, { input: def || '' }); }
+
+/* ================= Avto-saqlash ================= */
+var autoTimer = null;
+function autoSaveNow() {
+  clearTimeout(autoTimer); autoTimer = null;
+  try {
+    localStorage.setItem(AUTO_KEY, JSON.stringify(S));
+    storageOk = true;
+  } catch (e) {
+    storageOk = false;
+    setStatus("⚠️ Brauzer saqlashga ruxsat bermayapti — kodni «Yuklab olish» bilan saqla");
+  }
+}
+function autoSave() {
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(function () {
+    autoSaveNow();
+    if (storageOk) setStatus('💾 Avto-saqlandi ' + now());
+  }, 500);
+}
+document.addEventListener('visibilitychange', function () { if (document.hidden) autoSaveNow(); });
+window.addEventListener('pagehide', autoSaveNow);
+
+/* ================= Fayllar ================= */
+function kind() {
+  if (S.mode === 'B') return 'py';
+  var n = S.cur.F.toLowerCase();
+  if (/\.css$/.test(n)) return 'css';
+  if (/\.js$/.test(n)) return 'js';
+  return 'html';
+}
+function saveCur() { S.files[S.mode][S.cur[S.mode]] = ed.value; }
+function loadCur() {
+  ed.value = S.files[S.mode][S.cur[S.mode]] || '';
+  $('fname').textContent = '📝 ' + S.cur[S.mode] + ' — yozayotgan fayling';
+  hideSug();
+  undoOpen();
+  buildKeys();
+  ed.scrollTop = 0; ed.scrollLeft = 0;
+  renderHl();
+}
+function renderFiles() {
+  var c = $('files'); c.innerHTML = '';
+  Object.keys(S.files[S.mode]).forEach(function (n) {
+    var d = document.createElement('div');
+    d.className = 'file' + (n === S.cur[S.mode] ? ' on' : '');
+    var open = document.createElement('button');
+    open.textContent = n;
+    open.onclick = function () { saveCur(); S.cur[S.mode] = n; renderFiles(); loadCur(); autoSave(); };
+    var del = document.createElement('button');
+    del.className = 'del'; del.textContent = '✕'; del.setAttribute('aria-label', n + " faylini o'chirish");
+    del.onclick = function () { deleteFile(n); };
+    d.appendChild(open); d.appendChild(del); c.appendChild(d);
+  });
+}
+function deleteFile(n) {
+  var fs = S.files[S.mode];
+  if (Object.keys(fs).length < 2) { uiAlert("Oxirgi faylni o'chirib bo'lmaydi."); return; }
+  uiConfirm('"' + n + '" fayli o\'chirilsinmi? Qaytarib bo\'lmaydi.', "O'chirish").then(function (ok) {
+    if (!ok || !(n in fs)) return;
+    saveCur();
+    delete fs[n];
+    if (S.cur[S.mode] === n) S.cur[S.mode] = Object.keys(fs)[0];
+    renderFiles(); loadCur(); autoSave();
+  });
+}
+// Fayl nomini so'raydi; bekor qilinsa yoki nom band bo'lsa null beradi.
+function askName(msg, def) {
+  var mode = S.mode;
+  return uiPrompt(msg, def).then(function (n) {
+    if (n === null) return null;
+    n = n.trim().replace(/[\\/]/g, '');
+    if (!n) return null;
+    if (n.indexOf('.') === -1) n += (mode === 'F' ? '.html' : '.py');
+    if (n in S.files[mode]) return uiAlert('Bunday nomli fayl bor!').then(function () { return null; });
+    return n;
+  });
+}
+$('newBtn').onclick = function () {
+  var hint = S.mode === 'F' ? 'Yangi fayl nomi (masalan: about.html, menu.css, app.js):' : 'Yangi fayl nomi (masalan: test.py):';
+  askName(hint).then(function (n) {
+    if (!n) return;
+    saveCur();
+    S.files[S.mode][n] = '';
+    S.cur[S.mode] = n;
+    renderFiles(); loadCur(); autoSave();
+  });
+};
+$('renBtn').onclick = function () {
+  var old = S.cur[S.mode];
+  askName('"' + old + '" uchun yangi nom:', old).then(function (n) {
+    if (!n || S.cur[S.mode] !== old) return;
+    saveCur();
+    var fs = S.files[S.mode], next = {};
+    Object.keys(fs).forEach(function (k) { next[k === old ? n : k] = fs[k]; });
+    S.files[S.mode] = next;
+    S.cur[S.mode] = n;
+    renderFiles(); loadCur(); autoSave();
+  });
+};
+
+/* ================= Ulashish (kodni ustozga yuborish) ================= */
+function copyText(text) {
+  var ok = function () { setStatus('📋 Nusxa olindi — endi Telegramga qo\'yib yubor'); };
+  var fallback = function () {
+    var t = document.createElement('textarea'), done = false;
+    t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.top = '0'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try { done = document.execCommand('copy'); } catch (e) {}
+    t.remove();
+    if (done) ok(); else uiAlert("Nusxa olib bo'lmadi. Kodni «Yuklab olish» bilan saqlab, faylni yubor.");
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback);
+  else fallback();
+}
+function shareText(title, text) {
+  if (navigator.share) {
+    navigator.share({ title: title, text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') copyText(text); });
+  } else copyText(text);
+}
+$('shareBtn').onclick = function () {
+  saveCur();
+  var name = S.cur[S.mode];
+  shareText('CodeLab: ' + name, '📄 ' + name + '\n\n' + S.files[S.mode][name]);
+};
+$('dlBtn').onclick = function () {
+  saveCur();
+  var name = S.cur[S.mode];
+  var a = document.createElement('a');
+  var url = URL.createObjectURL(new Blob([S.files[S.mode][name]], { type: 'text/plain;charset=utf-8' }));
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  setStatus('⬇ Yuklab olindi: ' + name);
+};
+
+/* ================= Rejim ================= */
+function setMode(m) {
+  S.mode = m;
+  $('mF').className = 'mode' + (m === 'F' ? ' on' : '');
+  $('mB').className = 'mode' + (m === 'B' ? ' on' : '');
+  $('prevCard').style.display = m === 'F' ? '' : 'none';
+  $('outTitle').textContent = m === 'F' ? '🖥️ Console — console.log va JS xatolari' : '🖥️ Terminal — Python natijasi';
+  out.textContent = m === 'F' ? '(Run ni bos — console.log natijalari shu yerda chiqadi)' : "(Run ni bos — Python natijasi shu yerda chiqadi)";
+  renderFiles(); loadCur(); renderLesson();
+}
+$('mF').onclick = function () { saveCur(); setMode('F'); autoSave(); };
+$('mB').onclick = function () { saveCur(); setMode('B'); autoSave(); };
+
+/* ================= Muharrir ================= */
+function afterEdit() { recordUndo(); saveCur(); autoSave(); renderHl(); updateSug(); }
+
+/* ================= Ortga qaytarish (undo) va qayta bajarish (redo) ================= */
+// Har bir fayl uchun alohida tarix. Ketma-ket tez yozilgan harflar bitta qadam bo'lib saqlanadi,
+// tayyor kod qo'yish (tugma yoki tavsiya) esa har doim alohida qadam.
+var UNDO = {}, undoBreak = false;
+function undoState() {
+  var key = S.mode + ':' + S.cur[S.mode];
+  return UNDO[key] || (UNDO[key] = { u: [], r: [], last: null, t: 0 });
+}
+function undoOpen() {            // fayl ochilganda: matn tarixdagidan boshqa bo'lsa, tarix yangidan boshlanadi
+  var st = undoState();
+  if (!st.last || st.last.v !== ed.value) { st.u = []; st.r = []; st.last = { v: ed.value, s: 0 }; }
+}
+function recordUndo() {
+  var st = undoState(), v = ed.value, t = Date.now();
+  if (!st.last) { st.last = { v: v, s: ed.selectionStart }; return; }
+  if (v === st.last.v) { st.last.s = ed.selectionStart; return; }
+  if (undoBreak || t - st.t > 700 || !st.u.length) {
+    st.u.push(st.last);
+    if (st.u.length > 300) st.u.shift();
+  }
+  undoBreak = false;
+  st.t = t; st.r = [];
+  st.last = { v: v, s: ed.selectionStart };
+}
+function undoApply(snap) {
+  ed.value = snap.v;
+  ed.focus();
+  ed.setSelectionRange(snap.s, snap.s);
+  hideSug(); saveCur(); autoSave(); renderHl();
+}
+function undo() {
+  var st = undoState();
+  if (!st.u.length) { setStatus("↶ Ortga qaytaradigan o'zgarish yo'q"); return; }
+  st.r.push(st.last); st.last = st.u.pop(); st.t = 0;
+  undoApply(st.last);
+  setStatus('↶ Ortga qaytarildi');
+}
+function redo() {
+  var st = undoState();
+  if (!st.r.length) { setStatus("↷ Qayta bajaradigan o'zgarish yo'q"); return; }
+  st.u.push(st.last); st.last = st.r.pop(); st.t = 0;
+  undoApply(st.last);
+  setStatus('↷ Qayta bajarildi');
+}
+
+/* ================= Rangli kod va qator raqamlari ================= */
+var hlEl = $('hl'), gutter = $('gutter'), lastLines = 0;
+// iPhone'da textarea ichida 3px qo'shimcha joy bor — ranglar qatlamini shunga moslaymiz.
+if (/iP(hone|ad|od)/.test(navigator.userAgent)) hlEl.style.paddingLeft = '15px';
+
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function hlWith(src, re, cls) {
+  var o = '', last = 0, m;
+  re.lastIndex = 0;
+  while ((m = re.exec(src))) {
+    if (m[0] === '') { re.lastIndex++; continue; }
+    o += esc(src.slice(last, m.index));
+    var c = null;
+    for (var i = 1; i < m.length; i++) if (m[i] != null) { c = typeof cls[i - 1] === 'function' ? cls[i - 1](m[i]) : cls[i - 1]; break; }
+    o += c ? '<span class="' + c + '">' + esc(m[0]) + '</span>' : esc(m[0]);
+    last = re.lastIndex;
+  }
+  return o + esc(src.slice(last));
+}
+function wordSet(s) { var o = {}; s.split(' ').forEach(function (w) { o[w] = 1; }); return o; }
+var PY_KW = wordSet('and as assert break class continue def del elif else except finally for from global if import in is lambda not or pass raise return try while with yield True False None');
+var PY_BI = wordSet('print input len range int str float bool list dict set tuple sum min max abs round sorted type open enumerate zip map filter reversed');
+var JS_KW = wordSet('var let const function return if else for while do break continue switch case default new this typeof instanceof in of try catch finally throw class extends async await true false null undefined');
+var JS_BI = wordSet('console document window alert prompt confirm Math JSON parseInt parseFloat Number String Array Object Date setTimeout setInterval fetch');
+function hlPy(s) {
+  return hlWith(s, /(#.*)|("""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|[fFrRbB]?"(?:\\.|[^"\\\n])*"?|[fFrRbB]?'(?:\\.|[^'\\\n])*'?)|(\b\d+\.?\d*\b)|(\b[A-Za-z_]\w*\b)/g,
+    ['c', 's', 'n', function (w) { return PY_KW[w] === 1 ? 'k' : PY_BI[w] === 1 ? 'b' : null; }]);
+}
+function hlJs(s) {
+  return hlWith(s, /(\/\/.*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\.|[^`\\])*`?)|(\b\d+\.?\d*\b)|(\b[A-Za-z_][\w$]*\b)/g,
+    ['c', 's', 'n', function (w) { return JS_KW[w] === 1 ? 'k' : JS_BI[w] === 1 ? 'b' : null; }]);
+}
+function hlCss(s) {
+  return hlWith(s, /(\/\*[\s\S]*?(?:\*\/|$))|("[^"\n]*"?|'[^'\n]*'?)|(#[0-9a-fA-F]{3,8}\b|\b\d+\.?\d*(?:px|em|rem|vh|vw|deg|s|%)?)|([a-zA-Z-]+)(?=\s*:)|([.#][a-zA-Z_][\w-]*)/g,
+    ['c', 's', 'n', 'k', 't']);
+}
+function hlTag(t) {
+  return hlWith(t, /(^<\/?[a-zA-Z][\w-]*)|("[^"]*"?|'[^']*'?)|([a-zA-Z_:@][\w:.-]*)(?=\s*=)|(\/?>$)/g, ['t', 's', 'a', 't']);
+}
+function hlHtml(src) {
+  var o = '', i = 0, m, re = /<!--[\s\S]*?(?:-->|$)|<!DOCTYPE[^>]*>?|<\/?[a-zA-Z][^<>]*>?/gi;
+  while ((m = re.exec(src))) {
+    o += esc(src.slice(i, m.index));
+    var t = m[0];
+    i = re.lastIndex;
+    if (t.charAt(1) === '!') { o += '<span class="c">' + esc(t) + '</span>'; continue; }
+    o += hlTag(t);
+    // <style> va <script> ichidagi kod o'z tilida bo'yaladi.
+    var mm = /^<(style|script)\b/i.exec(t);
+    if (mm) {
+      var rest = src.slice(i), cm = new RegExp('<\\/' + mm[1], 'i').exec(rest);
+      var end = cm ? cm.index : rest.length;
+      o += mm[1].toLowerCase() === 'style' ? hlCss(rest.slice(0, end)) : hlJs(rest.slice(0, end));
+      i += end; re.lastIndex = i;
+    }
+  }
+  return o + esc(src.slice(i));
+}
+function syncScroll() {
+  hlEl.scrollTop = ed.scrollTop; hlEl.scrollLeft = ed.scrollLeft;
+  gutter.scrollTop = ed.scrollTop;
+}
+function renderHl() {
+  var v = ed.value, n = 1;
+  for (var i = 0; i < v.length; i++) if (v.charCodeAt(i) === 10) n++;
+  if (n !== lastLines) {
+    var a = [];
+    for (var j = 1; j <= n; j++) a.push(j);
+    gutter.textContent = a.join('\n');
+    lastLines = n;
+  }
+  if (CFG.hl) {
+    var k = kind();
+    var h = k === 'py' ? hlPy(v) : k === 'js' ? hlJs(v) : k === 'css' ? hlCss(v) : hlHtml(v);
+    hlEl.innerHTML = '<span class="pad">' + h + '\n</span>';
+  }
+  syncScroll();
+}
+ed.addEventListener('scroll', syncScroll);
+
+// Matn qo'yadi; iloji bo'lsa brauzerning "ortga qaytarish" (undo) tarixini saqlaydi.
+function insertAt(txt, caretOffset) {
+  ed.focus();
+  var s = ed.selectionStart, ok = false;
+  try { ok = document.execCommand('insertText', false, txt); } catch (e) {}
+  if (!ok) ed.setRangeText(txt, ed.selectionStart, ed.selectionEnd, 'end');
+  if (caretOffset != null) ed.setSelectionRange(s + caretOffset, s + caretOffset);
+  afterEdit();
+}
+function insertSnippet(snip, from) {
+  undoBreak = true;
+  if (from != null) ed.setSelectionRange(from, ed.selectionStart);
+  var idx = snip.indexOf('|');
+  insertAt(snip.replace('|', ''), idx === -1 ? null : idx);
+}
+function indentUnit() { return kind() === 'py' ? '    ' : '  '; }
+function outdent() {
+  ed.focus();
+  var pos = ed.selectionStart, v = ed.value;
+  var ls = v.lastIndexOf('\n', pos - 1) + 1;
+  var lead = v.slice(ls).match(/^ */)[0].length;
+  var n = Math.min(lead, indentUnit().length);
+  if (!n) return;
+  ed.setSelectionRange(ls, ls + n);
+  var ok = false;
+  try { ok = document.execCommand('delete'); } catch (e) {}
+  if (!ok) ed.setRangeText('', ls, ls + n, 'end');
+  var p = Math.max(ls, pos - n);
+  ed.setSelectionRange(p, p);
+  afterEdit();
+}
+function moveCaret(d) {
+  ed.focus();
+  var p = Math.max(0, Math.min(ed.value.length, ed.selectionStart + d));
+  ed.setSelectionRange(p, p);
+  hideSug();
+}
+
+// Telefon klaviaturasi qo'yadigan "chiroyli" qo'shtirnoqlarni kod uchun to'g'risiga almashtiradi.
+ed.addEventListener('beforeinput', function (e) {
+  // Klaviaturaning o'z "ortga qaytarish" buyrug'i ham bizning tarix orqali ishlaydi.
+  if (e.inputType === 'historyUndo') { e.preventDefault(); undo(); return; }
+  if (e.inputType === 'historyRedo') { e.preventDefault(); redo(); return; }
+  if (e.inputType === 'insertText' && e.data && /[“”‘’]/.test(e.data) && e.cancelable) {
+    e.preventDefault();
+    insertAt(e.data.replace(/[“”]/g, '"').replace(/[‘’]/g, "'"));
+  }
+});
+ed.addEventListener('input', function (e) {
+  // Enter bosilganda oldingi qatorning bo'sh joyini (indent) avtomatik davom ettiradi.
+  if (e.inputType === 'insertLineBreak' || (e.inputType === 'insertText' && e.data === '\n')) {
+    var pos = ed.selectionStart, v = ed.value;
+    // Ba'zi telefon klaviaturalari Enter tugmasini oldindan bildirmaydi va yangi qator qo'yib yuboradi.
+    // Ro'yxat ochiq bo'lsa, o'sha yangi qatorni olib tashlab, tanlangan variantni qo'yamiz.
+    if (sugItems.length && v.charAt(pos - 1) === '\n') {
+      var pick = sugIdx, gone = false;
+      ed.setSelectionRange(pos - 1, pos);
+      try { gone = document.execCommand('delete'); } catch (err) {}
+      if (!gone) ed.setRangeText('', pos - 1, pos, 'end');
+      pickSug(pick);
+      return;
+    }
+    if (v.charAt(pos - 1) === '\n') {
+      var ls = v.lastIndexOf('\n', pos - 2) + 1;
+      var prev = v.slice(ls, pos - 1);
+      var ind = prev.match(/^[ \t]*/)[0];
+      var last = prev.trim().slice(-1);
+      if (kind() === 'py' ? last === ':' : last === '{') ind += indentUnit();
+      if (ind) { insertAt(ind); return; }
+    }
+  }
+  afterEdit();
+});
+ed.addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) {
+    e.preventDefault();
+    if (e.key === 'y' || e.key === 'Y' || e.shiftKey) redo(); else undo();
+    return;
+  }
+  if (sugItems.length) {
+    // Tavsiyalar ro'yxati ochiq (VS Code dagidek): ↑ ↓ bilan tanlash, Enter yoki Tab bilan qo'yish, Esc bilan yopish.
+    var n = sugItems.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); sugNav = true;
+      setSugSel((sugIdx + (e.key === 'ArrowDown' ? 1 : n - 1)) % n);
+      return;
+    }
+    if (e.key === 'Tab' || e.key === 'Enter') { e.preventDefault(); pickSug(sugIdx); return; }
+    if (e.key === 'Escape') { hideSug(); return; }
+  }
+  if (e.key === 'Tab') { e.preventDefault(); if (e.shiftKey) outdent(); else insertAt(indentUnit()); }
+});
+ed.addEventListener('click', hideSug);
+ed.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== ed) hideSug(); }, 200); });
+
+/* ================= Pastki panel: belgilar va tayyor kodlar ================= */
+var SNIPS = {
+  html: [['div', '<div>|</div>'], ['p', '<p>|</p>'], ['h1', '<h1>|</h1>'], ['h2', '<h2>|</h2>'], ['h3', '<h3>|</h3>'], ['button', '<button>|</button>'], ['a', '<a href="|"></a>'], ['img', '<img src="|" alt="">'], ['ul', '<ul>\n  <li>|</li>\n</ul>'], ['li', '<li>|</li>'], ['input', '<input type="text" placeholder="|">'], ['span', '<span>|</span>'], ['class=', 'class="|"'], ['id=', 'id="|"'], ['div.container', '<div class="container">|</div>'], ['ul>li*3', '<ul>\n  <li>|</li>\n  <li></li>\n  <li></li>\n</ul>'], ['link css', '<link rel="stylesheet" href="|style.css">'], ['script src', '<script src="|script.js"><\/script>'], ['! skelet', '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title>|</title>\n</head>\n<body>\n\n</body>\n</html>']],
+  css: [['{ }', ' {\n  |\n}'], ['.class', '.| {\n  \n}'], ['#id', '#| {\n  \n}'], ['color', 'color: |;'], ['background', 'background: |;'], ['font-size', 'font-size: |px;'], ['padding', 'padding: |px;'], ['margin', 'margin: |px;'], ['border', 'border: 1px solid |;'], ['border-radius', 'border-radius: |px;'], ['display:flex', 'display: flex;'], ['text-align', 'text-align: center;']],
+  js: [['console.log', 'console.log(|);'], ['let', 'let | = ;'], ['function', 'function nom() {\n  |\n}'], ['if', 'if (|) {\n  \n}'], ['else', 'else {\n  |\n}'], ['for', 'for (let i = 0; i < |; i++) {\n  \n}'], ['getElementById', 'document.getElementById("|")'], ['innerText', '.innerText = "|";'], ['onclick', '.onclick = function () {\n  |\n};'], ['alert', 'alert("|");']],
+  py: [['print()', 'print(|)'], ['if', 'if |:'], ['elif', 'elif |:'], ['else', 'else:'], ['for', 'for i in range(|):'], ['while', 'while |:'], ['def', 'def nom(|):'], ['return', 'return |'], ['input()', 'input("|")'], ['int()', 'int(|)'], ['str()', 'str(|)'], ['len()', 'len(|)'], ['list', '[|]'], ['f"..."', 'f"|"'], ['# izoh', '# |']]
+};
+/* ================= Tavsiyalar ro'yxati (VS Code dagi kabi) ================= */
+// Har bir harf yozilganda shu harflar bilan boshlanadigan variantlar kursor ostida chiqadi.
+// Har bir variant yonida u nimaga aylanishi ko'rsatiladi ( | — kursor turadigan joy ).
+var HTML_TAGS = 'a abbr address area article aside audio b base blockquote body br button canvas caption cite code col colgroup data datalist dd del details dfn dialog div dl dt em embed fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hgroup hr html i iframe img input ins kbd label legend li link main map mark menu meta meter nav noscript object ol optgroup option output p picture pre progress q s samp script section select small source span strong style sub summary sup table tbody td template textarea tfoot th thead time title tr track u ul var video wbr'.split(' ');
+var HTML_VOID = wordSet('area base br col embed hr img input link meta source track wbr');
+// Emmet qoidalari bo'yicha atributlar bilan chiqadigan teglar.
+var HTML_SPECIAL = {
+  a: '<a href="|"></a>', abbr: '<abbr title="|"></abbr>', area: '<area shape="|" coords="" href="" alt="">', audio: '<audio src="|"></audio>',
+  base: '<base href="|">', data: '<data value="|"></data>', embed: '<embed src="|" type="">', form: '<form action="|"></form>',
+  iframe: '<iframe src="|" frameborder="0"></iframe>', img: '<img src="|" alt="">', input: '<input type="|">', label: '<label for="|"></label>',
+  link: '<link rel="stylesheet" href="|">', map: '<map name="|"></map>', meta: '<meta name="|" content="">', object: '<object data="|" type=""></object>',
+  option: '<option value="|"></option>', optgroup: '<optgroup label="|"></optgroup>', select: '<select name="|" id=""></select>',
+  source: '<source src="|" type="">', textarea: '<textarea name="|" id=""></textarea>', track: '<track src="|" kind="">', video: '<video src="|"></video>'
+};
+function sugTable(map) { return { map: map, names: Object.keys(map).sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; }) }; }
+var SUG = {
+  html: sugTable((function () {
+    var m = {};
+    HTML_TAGS.forEach(function (t) { m[t] = HTML_SPECIAL[t] || (HTML_VOID[t] === 1 ? '<' + t + '>' : '<' + t + '>|</' + t + '>'); });
+    return m;
+  })()),
+  css: sugTable((function () {
+    var m = {};
+    ('align-items background background-color border border-bottom border-radius border-top bottom box-shadow color cursor display flex-direction flex-wrap font-family font-size font-weight gap height justify-content left letter-spacing line-height list-style margin margin-bottom margin-left margin-right margin-top max-width min-height opacity overflow padding padding-bottom padding-left padding-right padding-top position right text-align text-decoration top transition width z-index').split(' ').forEach(function (p) { m[p] = p + ': |;'; });
+    return m;
+  })()),
+  js: sugTable({
+    alert: 'alert("|");', addEventListener: 'addEventListener("click", function () {\n  |\n});', 'console.log': 'console.log(|);', 'const': 'const | = ;',
+    'document.getElementById': 'document.getElementById("|")', 'document.querySelector': 'document.querySelector("|")', 'else': 'else {\n  |\n}',
+    'for': 'for (let i = 0; i < |; i++) {\n  \n}', 'function': 'function nom() {\n  |\n}', getElementById: 'getElementById("|")', 'if': 'if (|) {\n  \n}',
+    innerHTML: 'innerHTML = "|";', innerText: 'innerText = "|";', length: 'length', 'let': 'let | = ;', onclick: 'onclick = function () {\n  |\n};',
+    parseInt: 'parseInt(|)', querySelector: 'querySelector("|")', 'return': 'return |;', setTimeout: 'setTimeout(function () {\n  |\n}, 1000);',
+    'true': 'true', 'false': 'false', value: 'value', 'var': 'var | = ;', 'while': 'while (|) {\n  \n}'
+  }),
+  py: sugTable({
+    and: 'and ', append: 'append(|)', 'break': 'break', 'continue': 'continue', def: 'def nom(|):', elif: 'elif |:', 'else': 'else:', 'False': 'False',
+    float: 'float(|)', 'for': 'for i in range(|):', 'if': 'if |:', 'import': 'import |', 'in': 'in ', input: 'input("|")', int: 'int(|)', len: 'len(|)',
+    max: 'max(|)', min: 'min(|)', not: 'not ', or: 'or ', print: 'print(|)', range: 'range(|)', 'return': 'return |', round: 'round(|)', str: 'str(|)',
+    sum: 'sum(|)', 'True': 'True', 'while': 'while |:'
+  })
+};
+
+var sugPop = $('sugPop'), sugItems = [], sugIdx = 0, sugNav = false, sugMute = 0, sugWord = null, sugK = null;
+var charWv = 0, charWFor = 0;
+// Bitta harfning eni (shrift bir xil enli bo'lgani uchun kursor ustunini shundan topamiz).
+function charW() {
+  if (charWFor !== CFG.font || !charWv) {
+    var s = document.createElement('span');
+    s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+    s.textContent = 'MMMMMMMMMMMMMMMMMMMM';
+    $('edBox').appendChild(s);
+    charWv = s.getBoundingClientRect().width / 20 || CFG.font * 0.6;
+    s.remove();
+    charWFor = CFG.font;
+  }
+  return charWv;
+}
+function hideSug() {
+  if (!sugItems.length) return;
+  sugItems = []; sugPop.style.display = 'none'; sugPop.innerHTML = '';
+}
+function setSugSel(i) {
+  var kids = sugPop.children;
+  if (kids[sugIdx]) kids[sugIdx].className = '';
+  sugIdx = i;
+  if (!kids[i]) return;
+  kids[i].className = 'sel';
+  var t = kids[i].offsetTop, h = kids[i].offsetHeight;
+  if (t < sugPop.scrollTop) sugPop.scrollTop = t;
+  else if (t + h > sugPop.scrollTop + sugPop.clientHeight) sugPop.scrollTop = t + h - sugPop.clientHeight;
+}
+// Ichiga odatda matn yoziladigan teglar: ularning ichida so'z yozilsa, bu teg emas, matn deb hisoblanadi.
+var TEXT_TAGS = wordSet('a abbr address b blockquote button caption cite code data dd del dfn dt em figcaption h1 h2 h3 h4 h5 h6 i ins kbd label legend li mark option output p pre q s samp small span strong sub summary sup td textarea th time title u var');
+// HTML faylda kursor qayerda turganini aniqlaydi:
+//   'html' — teg yozish mumkin bo'lgan joy,  'css' / 'js' — <style> / <script> ichi,
+//   null  — matn, atribut yoki izoh ichi (tavsiya kerak emas).
+// "<" bilan boshlangan so'z har doim teg deb olinadi.
+function htmlContext(before, lt) {
+  var re = /<!--[\s\S]*?(-->|$)|<(\/?)([a-zA-Z][\w-]*)[^<>]*>/g, m, stack = [], end = 0;
+  while ((m = re.exec(before))) {
+    end = re.lastIndex;
+    if (!m[3]) { if (!m[1]) return null; continue; }        // yopilmagan izoh ichidamiz
+    var t = m[3].toLowerCase();
+    if (m[2]) {                                             // yopuvchi teg: shu nomgacha yopamiz
+      var at = stack.lastIndexOf(t);
+      if (at > -1) stack.length = at;
+    } else if (HTML_VOID[t] !== 1 && !/\/>$/.test(m[0])) {
+      if (t === 'script' || t === 'style') {                // ichidagi kod teg sifatida o'qilmaydi
+        var rest = before.slice(end), cm = new RegExp('<\\/' + t + '\\s*>', 'i').exec(rest);
+        if (!cm) return t === 'style' ? 'css' : 'js';
+        end += cm.index + cm[0].length; re.lastIndex = end;
+      } else stack.push(t);
+    }
+  }
+  if (lt) return 'html';
+  if (before.slice(end).indexOf('<') > -1) return null;     // ochiq teg ichi: atribut yozilyapti
+  var top = stack[stack.length - 1];
+  return top && TEXT_TAGS[top] === 1 ? null : 'html';
+}
+// Hozir qaysi tavsiyalar jadvali ishlatilishini aytadi (yoki null).
+function sugKind() {
+  var k = kind();
+  if (k !== 'html') return k;
+  var pos = ed.selectionStart, before = ed.value.slice(0, pos);
+  var w = before.match(/[a-zA-Z][a-zA-Z0-9-]*$/);
+  var head = w ? before.slice(0, before.length - w[0].length) : before;
+  return htmlContext(head.slice(-1) === '<' ? head.slice(0, -1) : head, head.slice(-1) === '<');
+}
+function updateSug() {
+  if (Date.now() < sugMute) { hideSug(); return; }
+  var k = sugKind(), table = SUG[k], cw = k ? currentWord(k) : null;
+  sugK = k;
+  if (!cw || cw.close) { hideSug(); return; }
+  var w = cw.w.toLowerCase();
+  var names = table.names.filter(function (x) { return x.toLowerCase().indexOf(w) === 0; });
+  // Faqat yozilgan so'zning o'zi qolgan bo'lsa (masalan True) — ro'yxat kerak emas.
+  if (!names.length || (names.length === 1 && table.map[names[0]] === cw.w)) { hideSug(); return; }
+  sugItems = names; sugIdx = 0; sugNav = false; sugWord = cw;
+  sugPop.innerHTML = '';
+  names.forEach(function (name, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; if (i === 0) b.className = 'sel';
+    var ic = document.createElement('i'); ic.textContent = '⚙';
+    var nm = document.createElement('span'), hi = document.createElement('b');
+    hi.textContent = name.slice(0, w.length);
+    nm.appendChild(hi); nm.appendChild(document.createTextNode(name.slice(w.length)));
+    var pv = document.createElement('small');
+    pv.textContent = table.map[name].replace(/\n\s*/g, ' ↵ ');
+    b.appendChild(ic); b.appendChild(nm); b.appendChild(pv);
+    b.onclick = function () { pickSug(i); };
+    sugPop.appendChild(b);
+  });
+  sugPop.scrollTop = 0;
+  placeSug();
+}
+// Ro'yxatni kursor ostiga (joy bo'lmasa ustiga) qo'yadi.
+function placeSug() {
+  if (!sugItems.length) return;
+  var box = $('edBox'), v = ed.value, pos = ed.selectionStart, line = 0;
+  for (var i = 0; i < pos; i++) if (v.charCodeAt(i) === 10) line++;
+  var ls = v.lastIndexOf('\n', pos - 1) + 1;
+  var lh = Math.round(CFG.font * 1.6), rowH = 36, bh = box.clientHeight, bw = box.clientWidth;
+  var caretTop = 12 + line * lh - ed.scrollTop;
+  if (caretTop + lh < 0 || caretTop > bh) { sugPop.style.display = 'none'; return; }   // kursor ko'rinmayapti
+  var need = Math.min(sugItems.length, 5) * rowH + 2;
+  var below = bh - (caretTop + lh), above = caretTop;
+  var down = below >= need || below >= above;
+  var h = Math.min(need, Math.max(rowH * 2, (down ? below : above) - 2));
+  var pw = Math.min(320, bw - 8);
+  var left = 12 + (pos - ls - sugWord.w.length) * charW() - ed.scrollLeft;
+  sugPop.style.display = 'block';
+  sugPop.style.maxHeight = h + 'px';
+  sugPop.style.width = pw + 'px';
+  sugPop.style.top = (down ? caretTop + lh : caretTop - h) + 'px';
+  sugPop.style.left = Math.max(4, Math.min(left, bw - pw - 4)) + 'px';
+}
+function pickSug(i) {
+  var name = sugItems[i];
+  if (!name) return;
+  var k = sugK || kind(), snip = SUG[k].map[name], c = currentWord(k);
+  sugMute = Date.now() + 250;   // qo'yilgan kodning o'zi yana ro'yxat ochib yubormasin
+  hideSug();
+  if (!c) { insertSnippet(snip); return; }
+  // "<div" deb yozilgan bo'lsa ortiqcha "<" ni ham almashtiradi.
+  insertSnippet(snip, c.pos - c.w.length - (k === 'html' && c.lt ? 1 : 0));
+}
+sugPop.addEventListener('mousedown', function (e) { e.preventDefault(); });   // bosilganda klaviatura yopilmasin
+ed.addEventListener('scroll', placeSug);
+
+function currentWord(k) {
+  if (document.activeElement !== ed) return null;
+  var pos = ed.selectionStart;
+  if (pos !== ed.selectionEnd) return null;
+  var txt = ed.value.slice(Math.max(0, pos - 40), pos);
+  var m = txt.match(k === 'css' ? /([a-zA-Z][a-zA-Z0-9-]*)$/ : /([a-zA-Z][a-zA-Z0-9]*)$/);
+  if (!m) return null;
+  var before = txt.slice(0, txt.length - m[1].length);
+  return { w: m[1], lt: before.slice(-1) === '<', close: before.slice(-2) === '</', pos: pos };
+}
+function mkBtn(label, cls, fn) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.onclick = fn;
+  return b;
+}
+function buildSnips() {
+  var k = kind(), row = $('snipRow');
+  row.innerHTML = '';
+  SNIPS[k].forEach(function (pair) {
+    row.appendChild(mkBtn(pair[0], 'snip' + (k === 'py' ? ' py' : ''), function () { insertSnippet(pair[1]); }));
+  });
+}
+function buildKeys() {
+  var k = kind(), row = $('symRow');
+  row.innerHTML = '';
+  row.appendChild(mkBtn('▶', 'run', run));
+  var ub = mkBtn('↶', 'nav', undo), rb = mkBtn('↷', 'nav', redo);
+  ub.setAttribute('aria-label', 'Ortga qaytarish'); rb.setAttribute('aria-label', 'Qayta bajarish');
+  row.appendChild(ub); row.appendChild(rb);
+  row.appendChild(mkBtn('⇥', 'nav', function () { insertAt(indentUnit()); }));
+  row.appendChild(mkBtn('⇤', 'nav', outdent));
+  row.appendChild(mkBtn('←', 'nav', function () { moveCaret(-1); }));
+  row.appendChild(mkBtn('→', 'nav', function () { moveCaret(1); }));
+  var pairs = { '(': ')', '{': '}', '[': ']', '"': '"', "'": "'" };
+  if (k === 'html') pairs['<'] = '>';
+  var order = {
+    html: ['<', '>', '/', '"', '=', "'", '.', '#', '-', ':', ';', '!', '(', ')', '{', '}', '[', ']', ',', '_', '+', '*', '%', '&', '|', '\\', '`', '$', '@', '?'],
+    css: ['{', '}', ':', ';', '.', '#', '-', '(', ')', '%', ',', '"', "'", '>', '*', '!', '/', '[', ']', '=', '_', '+', '@', '&', '|', '<', '\\', '`', '$', '?'],
+    js: ['(', ')', '{', '}', '"', "'", '=', ';', '.', ',', '[', ']', '+', '-', '*', '/', '<', '>', '!', '&', '|', ':', '_', '`', '$', '%', '?', '#', '\\', '@'],
+    py: ['(', ')', '"', ':', '=', "'", ',', '.', '[', ']', '+', '-', '*', '/', '<', '>', '!', '_', '#', '%', '{', '}', '&', '|', ';', '\\', '`', '$', '@', '?']
+  }[k];
+  order.forEach(function (ch) {
+    row.appendChild(mkBtn(ch, '', function () {
+      if (pairs[ch]) insertAt(ch + pairs[ch], 1); else insertAt(ch);
+    }));
+  });
+  buildSnips();
+}
+// Tugma bosilganda fokus muharrirda qoladi — klaviatura yopilib-ochilmaydi.
+$('keys').addEventListener('mousedown', function (e) { e.preventDefault(); });
+
+// Ekranga moslashuv: panelni klaviatura ustida ushlaydi va muharrir balandligini
+// ko'rinib turgan joyga sig'diradi (klaviatura ochilganda qisqaradi).
+var maxVh = 0, lastW = 0, kbOpen = false;
+function layout() {
+  var vv = window.visualViewport, ih = window.innerHeight, keys = $('keys');
+  var vh = vv ? vv.height : ih;
+  if (window.innerWidth !== lastW) { lastW = window.innerWidth; maxVh = 0; }   // ekran burildi
+  if (vh > maxVh) maxVh = vh;
+  keys.style.bottom = CFG.top ? '' : (vv ? Math.max(0, ih - vv.height - vv.offsetTop) : 0) + 'px';
+  keys.classList.toggle('tight', vh < 300);
+  var kh = keys.style.display === 'none' ? 0 : keys.offsetHeight;
+  var want = Math.round(maxVh * ({ s: 0.3, m: 0.45, l: 0.6 }[CFG.edH] || 0.45));
+  $('edWrap').style.height = Math.max(100, Math.min(want, vh - kh - 14)) + 'px';
+  document.body.style.paddingBottom = CFG.top ? '24px' : (kh + 30) + 'px';
+  var open = vh < maxVh - 120;
+  if (open && !kbOpen && document.activeElement === ed) {
+    setTimeout(function () { (CFG.top ? keys : $('edWrap')).scrollIntoView({ block: 'start' }); }, 60);
+  }
+  kbOpen = open;
+}
+if (window.visualViewport) {
+  visualViewport.addEventListener('resize', layout);
+  visualViewport.addEventListener('scroll', layout);
+}
+window.addEventListener('resize', layout);
+ed.addEventListener('focus', function () { setTimeout(layout, 300); });
+
+/* ================= Run: Frontend ================= */
+var outBuf = '';
+function clearOut() { outBuf = ''; out.textContent = ''; }
+function appendOut(t) {
+  outBuf += t;
+  if (outBuf.length > 30000) outBuf = '…\n' + outBuf.slice(-25000);
+  out.textContent = outBuf;
+  out.scrollTop = out.scrollHeight;
+}
+var HOOK = '<script>(function(){function s(t,a){try{parent.postMessage({codelab:1,t:t,m:[].map.call(a,function(x){if(x instanceof Error)return x.message;if(x&&typeof x=="object"){try{return JSON.stringify(x)}catch(e){}}return String(x)}).join(" ")},"*")}catch(e){}}["log","info","warn","error"].forEach(function(k){var o=console[k];console[k]=function(){s(k,arguments);if(o)o.apply(console,arguments)}});window.addEventListener("error",function(e){s("error",[e.message||"Xato"])});window.addEventListener("unhandledrejection",function(e){s("error",["Promise: "+(e.reason&&e.reason.message||e.reason)])})})();<\/script>';
+
+function fileRef(href) {
+  var f = String(href).split(/[?#]/)[0].replace(/^\.\//, '');
+  return Object.prototype.hasOwnProperty.call(S.files.F, f) ? f : null;
+}
+function buildDoc() {
+  var F = S.files.F;
+  var name = /\.html?$/i.test(S.cur.F) ? S.cur.F : ('index.html' in F ? 'index.html' : Object.keys(F).filter(function (n) { return /\.html?$/i.test(n); })[0]);
+  if (!name) return null;
+  var used = {};
+  var styleTag = function (f) { used[f] = 1; return '<style>\n' + F[f].replace(/<\/style/gi, '<\\/style') + '\n</style>'; };
+  var scriptTag = function (f) { used[f] = 1; return '<script>\n' + F[f].replace(/<\/script/gi, '<\\/script') + '\n<\/script>'; };
+  var doc = F[name];
+  // <link href="x.css"> va <script src="x.js"> — loyihadagi fayllar bilan almashtiriladi.
+  doc = doc.replace(/<link\b[^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*>/gi, function (m, href) {
+    var f = fileRef(href); return f && /\.css$/i.test(f) ? styleTag(f) : m;
+  });
+  doc = doc.replace(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>\s*<\/script>/gi, function (m, src) {
+    var f = fileRef(src); return f ? scriptTag(f) : m;
+  });
+  if (!/<html[\s>]/i.test(doc)) doc = '<!DOCTYPE html>\n<html>\n<head><meta charset="utf-8"></head>\n<body>\n' + doc + '\n</body>\n</html>';
+  // Ulanmagan bo'lsa ham style.css va script.js avtomatik qo'shiladi.
+  if ('style.css' in F && !used['style.css']) {
+    var st = styleTag('style.css');
+    doc = /<\/head>/i.test(doc) ? doc.replace(/<\/head>/i, function () { return st + '</head>'; }) : st + doc;
+  }
+  if ('script.js' in F && !used['script.js']) {
+    var sc = scriptTag('script.js');
+    doc = /<\/body>/i.test(doc) ? doc.replace(/<\/body>/i, function () { return sc + '</body>'; }) : doc + sc;
+  }
+  if (/<head[^>]*>/i.test(doc)) doc = doc.replace(/<head[^>]*>/i, function (m) { return m + HOOK; });
+  else doc = doc.replace(/<html[^>]*>/i, function (m) { return m + HOOK; });
+  return { doc: doc, name: name };
+}
+window.addEventListener('message', function (e) {
+  if (e.source !== preview.contentWindow || !e.data) return;
+  if (e.data.codelab === 2) { if (e.data.k === checkToken) finishCheck(e.data.r === true, e.data.r); return; }
+  if (e.data.codelab !== 1 || S.mode !== 'F') return;
+  var pre = e.data.t === 'error' ? '❌ ' : e.data.t === 'warn' ? '⚠️ ' : '› ';
+  if (!outBuf) out.textContent = '';
+  appendOut(pre + e.data.m + '\n');
+});
+function runFront() {
+  var r = buildDoc();
+  if (!r) { out.textContent = '❌ Loyihada .html fayl yo\'q. «+ Yangi fayl» bilan index.html yarat.'; return; }
+  clearOut();
+  out.textContent = '(console.log natijalari shu yerda chiqadi)';
+  preview.srcdoc = r.doc;
+  setStatus('✅ ' + r.name + ' ishga tushdi: ' + now());
+}
+
+/* ================= Run: Python (Skulpt — haqiqiy Python interpretatori) ================= */
+var skPromise = null;
+function loadScript(src) {
+  return new Promise(function (res, rej) {
+    var s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = function () { s.remove(); rej(new Error(src)); };
+    document.head.appendChild(s);
+  });
+}
+function loadSk() {
+  if (window.Sk && Sk.builtinFiles) return Promise.resolve();
+  if (!skPromise) {
+    // Avval sayt yonidagi nusxa (internetsiz ham ishlaydi), bo'lmasa internetdagi manzil.
+    var from = function (base) {
+      return loadScript(base + 'skulpt.min.js').then(function () { return loadScript(base + 'skulpt-stdlib.js'); });
+    };
+    skPromise = from('skulpt/')
+      .catch(function () { return from(SKULPT); })
+      .catch(function (e) { skPromise = null; throw e; });
+  }
+  return skPromise;
+}
+function skRead(x) {
+  var own = x.replace(/^\.\//, '');
+  if (Object.prototype.hasOwnProperty.call(S.files.B, own)) return S.files.B[own];
+  if (Sk.builtinFiles === undefined || Sk.builtinFiles.files[x] === undefined) throw "File not found: '" + x + "'";
+  return Sk.builtinFiles.files[x];
+}
+function pyHint(msg) {
+  var H = [
+    [/TimeLimit/i, "Dastur 10 soniyadan uzoq ishladi — cheksiz sikl bo'lishi mumkin (while sharti hech qachon tugamayaptimi?)."],
+    [/IndentationError|unindent|indent/i, "Bo'sh joy (indent) xato: if/for/def ichidagi qatorlar bir xil 4 ta bo'sh joy bilan boshlanishi kerak. ⇥ tugmasini ishlat."],
+    [/SyntaxError|ParseError|bad input|bad token/i, "Yozilishda xato: qavs yoki qo'shtirnoq yopilganini, if/for/def oxirida : borligini tekshir."],
+    [/NameError/i, "Bunday nom topilmadi: o'zgaruvchini oldin yaratdingmi, nomini to'g'ri (katta-kichik harfigacha) yozdingmi?"],
+    [/TypeError/i, "Turlar mos emas: masalan matn bilan sonni qo'shib bo'lmaydi — str() yoki int() ishlat."],
+    [/ValueError/i, "Qiymat mos emas: masalan int(\"salom\") qilib bo'lmaydi."],
+    [/ZeroDivisionError/i, "Nolga bo'lib bo'lmaydi."],
+    [/IndexError/i, "Ro'yxatda bunday tartib raqamli element yo'q (sanash 0 dan boshlanadi)."],
+    [/KeyError/i, "Lug'atda bunday kalit yo'q."],
+    [/AttributeError/i, "Bu narsada bunday xususiyat yoki metod yo'q — nomini tekshir."],
+    [/ImportError|ModuleNotFound|No module/i, "Bu modul brauzerdagi Python da yo'q yoki nomi xato."]
+  ];
+  for (var i = 0; i < H.length; i++) if (H[i][0].test(msg)) return H[i][1];
+  return "Xato chiqqan qator raqamiga qarab, o'sha qatorni tekshir.";
+}
+// Kodni ishga tushiradi. onOut(matn, echo) — chiqqan har bir bo'lak uchun chaqiriladi.
+// inputs berilsa, input() oynasi o'rniga shu javoblar ketma-ket beriladi (darslarni tekshirish uchun).
+// Xato bo'lsa xato matnini, bo'lmasa null qaytaradi.
+function execPy(code, onOut, inputs) {
+  return loadSk().then(function () {
+    var q = inputs ? inputs.slice() : null;
+    Sk.configure({
+      output: function (t) { onOut(t, false); },
+      read: skRead,
+      inputfun: function (p) {
+        var got = function (r) {
+          onOut((p || '') + r + '\n', true);
+          Sk.execStart = new Date();   // javob kutilgan vaqt 10 soniyalik chegaraga kirmaydi
+          return r;
+        };
+        if (q) return got(q.length ? q.shift() : '');
+        return dialog(p || 'Qiymat kiriting:', { input: '', cancel: false }).then(got);
+      },
+      inputfunTakesPrompt: true,
+      __future__: Sk.python3,
+      execLimit: 10000
+    });
+    Sk.execStart = new Date();
+    return Sk.misceval.asyncToPromise(function () {
+      return Sk.importMainWithBody('<stdin>', false, code, true);
+    }).then(function () { return null; }, function (err) {
+      return String(err && err.toString ? err.toString() : err);
+    });
+  });
+}
+function runPy() {
+  var code = S.files.B[S.cur.B];
+  clearOut();
+  out.textContent = '⏳ Python yuklanmoqda…';
+  setStatus('⏳ Python…');
+  var any = false;
+  execPy(code, function (t) { any = true; appendOut(t); }).then(function (err) {
+    if (err) {
+      appendOut((outBuf && outBuf.slice(-1) !== '\n' ? '\n' : '') + '❌ ' + err + '\n💡 ' + pyHint(err));
+      setStatus('❌ Xato: ' + now());
+    } else {
+      if (!any) appendOut('(Hech narsa chiqmadi — print() ishlatdingmi?)');
+      setStatus('✅ ' + S.cur.B + ' ishladi: ' + now());
+    }
+  }, function () {
+    out.textContent = "❌ Python yuklanmadi. Birinchi marta ishga tushirish uchun internet kerak — internetni yoqib, Run ni yana bos.";
+    setStatus('❌ Internet yo\'q');
+  });
+}
+function run() {
+  saveCur(); autoSaveNow();
+  if (S.mode === 'F') runFront(); else runPy();
+}
+$('runBtn').onclick = function () {
+  run();
+  (S.mode === 'F' ? $('prevCard') : $('outCard')).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+
+/* ================= Loyihalar ================= */
+function readProjects() {
+  try { var a = JSON.parse(localStorage.getItem(PROJ_KEY) || '{}'); return a && typeof a === 'object' ? a : {}; }
+  catch (e) { return {}; }
+}
+function writeProjects(all) {
+  try { localStorage.setItem(PROJ_KEY, JSON.stringify(all)); return true; }
+  catch (e) { uiAlert("❌ Saqlab bo'lmadi: brauzer xotirasi to'lgan yoki saqlashga ruxsat yo'q. Kodni «Yuklab olish» bilan saqla."); return false; }
+}
+function saveProj() {
+  saveCur();
+  var inp = $('projName'), typed = inp.value.trim();
+  var getName = typed ? Promise.resolve(typed) : uiPrompt('Loyiha nomi:', '').then(function (v) {
+    v = v === null ? '' : v.trim();
+    if (v) inp.value = v;
+    return v;
+  });
+  getName.then(function (name) {
+    if (!name) return;
+    var exists = Object.prototype.hasOwnProperty.call(readProjects(), name);
+    (exists ? uiConfirm('"' + name + '" nomli loyiha bor. Ustidan yozilsinmi?', 'Ustidan yozish') : Promise.resolve(true)).then(function (ok) {
+      if (!ok) return;
+      var all = readProjects();
+      all[name] = { mode: S.mode, files: S.files, cur: S.cur, date: new Date().toLocaleString() };
+      if (!writeProjects(all)) return;
+      setStatus('✅ Saqlandi: ' + name);
+      listSaved();
+    });
+  });
+}
+$('saveBtn').onclick = saveProj; $('saveBtn2').onclick = saveProj;
+function listSaved() {
+  var all = readProjects(), el = $('savedList'), keys = Object.keys(all);
+  el.innerHTML = '';
+  if (!keys.length) { el.textContent = 'Hali saqlanmagan'; return; }
+  keys.forEach(function (k) {
+    var row = document.createElement('div'); row.className = 'proj';
+    row.appendChild(mkBtn('📂 ' + k + ' — ' + (all[k].date || ''), 'open', function () {
+      if (!validState(readProjects()[k])) { uiAlert('Bu loyiha buzilgan, ochib bo\'lmadi.'); return; }
+      uiConfirm('"' + k + '" ochilsinmi? Hozirgi kod o\'rniga shu loyiha qo\'yiladi.', 'Ochish').then(function (ok) {
+        var p = readProjects()[k];
+        if (!ok || !validState(p)) return;
+        S = fixCur({ mode: p.mode, files: p.files, cur: p.cur, lesson: null });
+        $('projName').value = k;
+        setMode(S.mode); autoSaveNow();
+        if (S.mode === 'F') runFront();
+        setStatus('✅ Ochildi: ' + k);
+      });
+    }));
+    row.appendChild(mkBtn('✕', 'del', function () {
+      uiConfirm('"' + k + '" loyihasi o\'chirilsinmi? Qaytarib bo\'lmaydi.', "O'chirish").then(function (ok) {
+        if (!ok) return;
+        var a = readProjects(); delete a[k];
+        if (writeProjects(a)) listSaved();
+      });
+    }));
+    el.appendChild(row);
+  });
+}
+
+function showTip() {
+  uiAlert(S.mode === 'F'
+    ? "Maslahat:\n• Binafsha tugmalar tayyor tag qo'yadi.\n• Harf yozsang (masalan d) kursor ostida teglar ro'yxati chiqadi — keraklisini bossang tayyor teg qo'yiladi.\n• ↶ ↷ — xatoni ortga qaytarish va qayta bajarish.\n• ⇥ ⇤ — qatorni surish, ← → — kursorni yurgizish.\n• console.log natijasi va JS xatolari pastdagi Console da chiqadi.\n• CSS faylni <link>, JS faylni <script src> bilan ula.\n• «Ulashish» — kodingni ustozga yuboradi."
+    : "Maslahat:\n• Bu haqiqiy Python: if, for, while, def, input() — hammasi ishlaydi.\n• if/for/def dan keyin Enter bossang 4 ta bo'sh joy o'zi qo'yiladi. ⇥ ⇤ bilan o'zgartirasan.\n• ↶ ↷ — xatoni ortga qaytarish va qayta bajarish.\n• Xato chiqsa, Terminal qator raqami va tuzatish yo'lini ko'rsatadi.\n• «Ulashish» — kodingni ustozga yuboradi.");
+}
+
+/* ================= Oyna (modal) ================= */
+function openModal(title) {
+  $('modalTitle').textContent = title;
+  var b = $('modalBody'); b.innerHTML = '';
+  $('modal').className = 'on';
+  $('modal').scrollTop = 0;
+  $('keys').style.display = 'none';
+  return b;
+}
+function closeModal() { $('modal').className = ''; $('keys').style.display = ''; layout(); }
+
+/* ================= Sozlamalar oynasi ================= */
+function openSettings() {
+  var keep = $('modal').className === 'on' ? $('modal').scrollTop : 0;
+  var b = openModal('⚙️ Sozlamalar');
+  function seg(label, opts, cur, fn) {
+    addGroup(b, label);
+    var row = document.createElement('div'); row.className = 'seg';
+    opts.forEach(function (o) {
+      row.appendChild(mkBtn(o[1], o[0] === cur ? 'on' : '', function () { fn(o[0]); saveCfg(); applyCfg(); openSettings(); }));
+    });
+    b.appendChild(row);
+  }
+  seg("Tugmalar o'lchami", [['s', 'Kichik'], ['m', "O'rta"], ['l', 'Katta']], CFG.keys, function (v) { CFG.keys = v; });
+  seg('Kod shrifti: ' + CFG.font + 'px', [[-1, 'A −  kichikroq'], [1, 'A +  kattaroq']], null, function (v) { CFG.font = Math.max(12, Math.min(24, CFG.font + v)); });
+  seg('Muharrir balandligi', [['s', 'Past'], ['m', "O'rta"], ['l', 'Baland']], CFG.edH, function (v) { CFG.edH = v; });
+  seg('Rangli kod', [[true, 'Yoniq'], [false, "O'chiq"]], CFG.hl, function (v) { CFG.hl = v; });
+  seg('Tayyor kodlar qatori', [[true, "Ko'rsatish"], [false, 'Yashirish']], CFG.snips, function (v) { CFG.snips = v; });
+  seg('Belgilar paneli joyi', [[false, 'Ekran pastida'], [true, 'Muharrir tepasida']], CFG.top, function (v) { CFG.top = v; });
+  var note = document.createElement('div');
+  note.className = 'small'; note.style.marginTop = '8px';
+  note.textContent = "Panel klaviatura ostida qolib ketsa — «Muharrir tepasida» ni tanla. Harflar kursordan siljib ko'rinsa — «Rangli kod» ni o'chir.";
+  b.appendChild(note);
+  addGroup(b, 'Boshqa');
+  addItem(b, '💡 Maslahat', null, '', showTip);
+  addItem(b, "↩️ Sozlamalarni boshlang'ich holatga qaytarish", null, '', function () {
+    try { localStorage.removeItem(SET_KEY); } catch (e) {}
+    CFG = defSettings(); applyCfg(); openSettings();
+  });
+  $('modal').scrollTop = keep;
+}
+$('setBtn').onclick = openSettings;
+$('modalX').onclick = closeModal;
+$('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
+function addGroup(body, text) { var d = document.createElement('div'); d.className = 'grp'; d.textContent = text; body.appendChild(d); }
+function addItem(body, title, sub, cls, fn) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'item' + (cls ? ' ' + cls : '');
+  b.appendChild(document.createTextNode(title));
+  if (sub) { var s = document.createElement('small'); s.textContent = sub; b.appendChild(s); }
+  b.onclick = fn; body.appendChild(b);
+}
+function copyFiles(f) { return JSON.parse(JSON.stringify(f)); }
+// Tanlangan rejimdagi fayllarni yangi to'plam bilan almashtiradi (ikkinchi rejimga tegmaydi).
+function replaceWork(mode, files, open, lessonId) {
+  S.mode = mode;
+  S.files[mode] = copyFiles(files);
+  S.cur[mode] = open;
+  S.lesson = lessonId;
+  setMode(mode); autoSaveNow();
+  if (mode === 'F') runFront();
+  window.scrollTo(0, 0);
+}
+
+/* ================= Tayyor namunalar ================= */
+var SAMPLES = [
+  { mode: 'F', title: '🧮 Kalkulyator', sub: 'input, tugma, funksiya, if', open: 'script.js', files: {
+    'index.html': `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Kalkulyator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Kalkulyator</h1>
+  <input id="a" type="number" placeholder="1-son">
+  <input id="b" type="number" placeholder="2-son">
+  <div>
+    <button onclick="hisobla('+')">+</button>
+    <button onclick="hisobla('-')">-</button>
+    <button onclick="hisobla('*')">×</button>
+    <button onclick="hisobla('/')">÷</button>
+  </div>
+  <p id="natija">Natija shu yerda chiqadi</p>
+  <script src="script.js"><\/script>
+</body>
+</html>`,
+    'style.css': `body {
+  font-family: sans-serif;
+  text-align: center;
+  padding: 20px;
+  background: #f1f5f9;
+}
+input {
+  display: block;
+  width: 80%;
+  margin: 10px auto;
+  padding: 12px;
+  font-size: 18px;
+  border: 2px solid #94a3b8;
+  border-radius: 10px;
+}
+button {
+  width: 56px;
+  height: 56px;
+  margin: 4px;
+  font-size: 22px;
+  color: white;
+  background: #2563eb;
+  border: 0;
+  border-radius: 12px;
+}
+#natija {
+  font-size: 22px;
+  font-weight: bold;
+}`,
+    'script.js': `function hisobla(amal) {
+  var a = Number(document.getElementById("a").value);
+  var b = Number(document.getElementById("b").value);
+  var javob;
+
+  if (amal === "+") {
+    javob = a + b;
+  } else if (amal === "-") {
+    javob = a - b;
+  } else if (amal === "*") {
+    javob = a * b;
+  } else if (b === 0) {
+    javob = "Nolga bo'lib bo'lmaydi";
+  } else {
+    javob = a / b;
+  }
+
+  console.log(a, amal, b, "=", javob);
+  document.getElementById("natija").innerText = "Natija: " + javob;
+}` } },
+  { mode: 'F', title: '📝 Ishlar ro\'yxati (To-do)', sub: 'createElement, appendChild, classList', open: 'script.js', files: {
+    'index.html': `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Ishlar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Bugungi ishlar</h1>
+  <input id="ish" placeholder="Yangi ish yoz...">
+  <button id="qosh" onclick="qosh()">Qo'shish</button>
+  <ul id="royxat"></ul>
+  <p class="izoh">Ishni bossang — bajarildi deb belgilanadi</p>
+  <script src="script.js"><\/script>
+</body>
+</html>`,
+    'style.css': `body {
+  font-family: sans-serif;
+  padding: 20px;
+  background: #fefce8;
+}
+input {
+  width: 62%;
+  padding: 12px;
+  font-size: 16px;
+  border: 2px solid #ca8a04;
+  border-radius: 10px;
+}
+#qosh {
+  padding: 12px;
+  font-size: 16px;
+  color: white;
+  background: #ca8a04;
+  border: 0;
+  border-radius: 10px;
+}
+ul {
+  padding: 0;
+}
+li {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0;
+  padding: 12px;
+  background: white;
+  border-radius: 10px;
+}
+li.bajarildi {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+li button {
+  border: 0;
+  background: none;
+  color: #dc2626;
+  font-size: 18px;
+}
+.izoh {
+  color: #64748b;
+  font-size: 13px;
+}`,
+    'script.js': `var royxat = document.getElementById("royxat");
+
+function qosh() {
+  var inp = document.getElementById("ish");
+  var matn = inp.value.trim();
+  if (matn === "") {
+    alert("Avval ish yoz!");
+    return;
+  }
+
+  var li = document.createElement("li");
+  li.textContent = matn;
+  li.onclick = function () {
+    li.classList.toggle("bajarildi");
+  };
+
+  var x = document.createElement("button");
+  x.textContent = "✕";
+  x.onclick = function (e) {
+    e.stopPropagation();
+    li.remove();
+  };
+
+  li.appendChild(x);
+  royxat.appendChild(li);
+  inp.value = "";
+  console.log("Qo'shildi:", matn);
+}` } },
+  { mode: 'F', title: '🔐 Kirish formasi', sub: 'forma, tekshirish (validation)', open: 'script.js', files: {
+    'index.html': `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Kirish</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="karta">
+    <h2>Kirish</h2>
+    <input id="login" placeholder="Login">
+    <input id="parol" type="password" placeholder="Parol">
+    <button onclick="tekshir()">Kirish</button>
+    <p id="xabar"></p>
+  </div>
+  <script src="script.js"><\/script>
+</body>
+</html>`,
+    'style.css': `body {
+  font-family: sans-serif;
+  background: #1e293b;
+  padding: 30px 16px;
+}
+.karta {
+  max-width: 320px;
+  margin: 0 auto;
+  padding: 20px;
+  background: white;
+  border-radius: 16px;
+  text-align: center;
+}
+input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 10px 0;
+  padding: 12px;
+  font-size: 16px;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+}
+button {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  color: white;
+  background: #16a34a;
+  border: 0;
+  border-radius: 10px;
+}
+.xato {
+  color: #dc2626;
+}
+.togri {
+  color: #16a34a;
+}`,
+    'script.js': `function tekshir() {
+  var login = document.getElementById("login").value.trim();
+  var parol = document.getElementById("parol").value;
+  var xabar = document.getElementById("xabar");
+
+  if (login === "") {
+    xabar.className = "xato";
+    xabar.innerText = "Login yozilmagan";
+  } else if (parol.length < 6) {
+    xabar.className = "xato";
+    xabar.innerText = "Parol kamida 6 ta belgi bo'lsin";
+  } else {
+    xabar.className = "togri";
+    xabar.innerText = "Xush kelibsan, " + login + "!";
+  }
+}` } },
+  { mode: 'F', title: '🔢 Hisoblagich', sub: 'o\'zgaruvchi, onclick, innerText', open: 'script.js', files: {
+    'index.html': `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Hisoblagich</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1 id="son">0</h1>
+  <button onclick="ozgartir(-1)">−</button>
+  <button onclick="nol()">0</button>
+  <button onclick="ozgartir(1)">+</button>
+  <script src="script.js"><\/script>
+</body>
+</html>`,
+    'style.css': `body {
+  font-family: sans-serif;
+  text-align: center;
+  padding: 40px 20px;
+}
+h1 {
+  font-size: 80px;
+  margin: 20px;
+}
+button {
+  width: 70px;
+  height: 70px;
+  font-size: 28px;
+  color: white;
+  background: #7c3aed;
+  border: 0;
+  border-radius: 50%;
+}`,
+    'script.js': `var son = 0;
+
+function korsat() {
+  var el = document.getElementById("son");
+  el.innerText = son;
+  if (son < 0) {
+    el.style.color = "red";
+  } else {
+    el.style.color = "black";
+  }
+}
+
+function ozgartir(n) {
+  son = son + n;
+  korsat();
+}
+
+function nol() {
+  son = 0;
+  korsat();
+}` } },
+  { mode: 'B', title: '🎯 Sonni top o\'yini', sub: 'random, while, if/elif/else, input', open: 'main.py', files: {
+    'main.py': `import random
+
+sir = random.randint(1, 20)
+urinish = 0
+
+print("Men 1 dan 20 gacha son o'yladim. 5 ta urinishing bor!")
+
+while urinish < 5:
+    taxmin = int(input("Taxmining: "))
+    urinish = urinish + 1
+
+    if taxmin == sir:
+        print("Topding!", urinish, "ta urinishda")
+        break
+    elif taxmin < sir:
+        print("Kattaroq son ayt")
+    else:
+        print("Kichikroq son ayt")
+
+if taxmin != sir:
+    print("Yutqazding. Son", sir, "edi")` } },
+  { mode: 'B', title: '✖️ Ko\'paytirish jadvali', sub: 'input, for, range', open: 'main.py', files: {
+    'main.py': `son = int(input("Qaysi sonning jadvali kerak? "))
+
+for i in range(1, 11):
+    print(son, "x", i, "=", son * i)` } },
+  { mode: 'B', title: '🧮 Kalkulyator', sub: 'funksiya, if/elif, float', open: 'main.py', files: {
+    'main.py': `def hisobla(a, amal, b):
+    if amal == "+":
+        return a + b
+    elif amal == "-":
+        return a - b
+    elif amal == "*":
+        return a * b
+    elif amal == "/":
+        if b == 0:
+            return "Nolga bo'lib bo'lmaydi"
+        return a / b
+    else:
+        return "Bunday amal yo'q"
+
+
+a = float(input("1-son: "))
+amal = input("Amal (+ - * /): ")
+b = float(input("2-son: "))
+
+print("Javob:", hisobla(a, amal, b))` } },
+  { mode: 'B', title: '📊 Baholar statistikasi', sub: 'list, sum, max, min, len', open: 'main.py', files: {
+    'main.py': `baholar = [5, 4, 3, 5, 4, 5, 2, 4]
+
+print("Baholar:", baholar)
+print("Nechta:", len(baholar))
+print("Eng yuqori:", max(baholar))
+print("Eng past:", min(baholar))
+
+ortacha = sum(baholar) / len(baholar)
+print("O'rtacha:", round(ortacha, 2))
+
+besh = 0
+for b in baholar:
+    if b == 5:
+        besh = besh + 1
+print("5 baholar soni:", besh)` } }
+];
+$('samplesBtn').onclick = function () {
+  var body = openModal('📦 Tayyor namunalar');
+  [['F', 'Frontend'], ['B', 'Backend (Python)']].forEach(function (g) {
+    addGroup(body, g[1]);
+    SAMPLES.filter(function (s) { return s.mode === g[0]; }).forEach(function (s) {
+      addItem(body, s.title, s.sub, '', function () {
+        uiConfirm('"' + s.title + '" ochilsinmi?\n\nHozirgi ' + g[1] + " kodi o'rniga namuna qo'yiladi. Kerakli kodni avval «Saqlash» bilan saqlab qo'y.", 'Ochish').then(function (ok) {
+          if (!ok) return;
+          closeModal();
+          replaceWork(s.mode, s.files, s.open, null);
+          setStatus('📦 Namuna ochildi');
+        });
+      });
+    });
+  });
+};
+
+/* ================= Darslar va mashqlar ================= */
+function page(body) {
+  return '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title>Dars</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n' + body + '\n  <script src="script.js"><\/script>\n</body>\n</html>';
+}
+var BASE_CSS = 'body {\n  font-family: sans-serif;\n  padding: 20px;\n}\n';
+function fset(body, css, js) { return { 'index.html': page(body), 'style.css': BASE_CSS + (css || ''), 'script.js': js || '' }; }
+
+// Frontend darslarida check(document, window) preview ichida ishlaydi: true yoki kamchilik matnini qaytaradi.
+// Python darslarida cases — har biri {inputs, expect}; code(kod) — kodning o'ziga qo'yilgan talab.
+var LESSONS = [
+  { id: 'h1', mode: 'F', group: 'HTML', title: 'Sarlavha va matn', open: 'index.html',
+    task: "<body> ichiga:\n1) <h1> sarlavha yoz — ichida o'z isming bo'lsin\n2) tagiga <p> bilan o'zing haqingda bitta gap yoz",
+    hint: 'Namuna:\n<h1>Ali</h1>\n<p>Men dasturlashni o\'rganyapman.</p>',
+    files: fset('  <!-- shu yerga yoz -->\n'),
+    check: function (d) {
+      var h = d.querySelector('h1');
+      if (!h) return "<h1> topilmadi. <h1>...</h1> yozdingmi?";
+      if (!h.textContent.trim()) return "<h1> ichi bo'sh — ismingni yoz.";
+      var p = d.querySelector('p');
+      if (!p) return "<p> topilmadi.";
+      if (!p.textContent.trim()) return "<p> ichi bo'sh — bitta gap yoz.";
+      return true;
+    } },
+  { id: 'h2', mode: 'F', group: 'HTML', title: "Ro'yxat va havola", open: 'index.html',
+    task: "1) <ul> ro'yxat yarat, ichida kamida 3 ta <li> bo'lsin (masalan sevimli ovqatlaring)\n2) <a> bilan istalgan saytga havola qo'y (href bo'sh bo'lmasin)",
+    hint: '<ul>\n  <li>Osh</li>\n  <li>Somsa</li>\n  <li>Lag\'mon</li>\n</ul>\n<a href="https://example.com">Saytga o\'tish</a>',
+    files: fset('  <h1>Mening ro\'yxatim</h1>\n'),
+    check: function (d) {
+      var ul = d.querySelector('ul');
+      if (!ul) return "<ul> topilmadi.";
+      var n = ul.querySelectorAll('li').length;
+      if (n < 3) return "<ul> ichida kamida 3 ta <li> kerak. Hozir: " + n;
+      var a = d.querySelector('a');
+      if (!a) return "<a> havola topilmadi.";
+      if (!(a.getAttribute('href') || '').trim()) return '<a> da href yo\'q. Namuna: <a href="https://example.com">';
+      if (!a.textContent.trim()) return "<a> ichiga ko'rinadigan matn yoz.";
+      return true;
+    } },
+  { id: 'h3', mode: 'F', group: 'HTML', title: 'Rasm, input va tugma', open: 'index.html',
+    task: "1) <img> qo'y: src va alt atributlari to'ldirilgan bo'lsin\n2) <input> qo'y, placeholder yozuvi bilan\n3) <button> qo'y, ichida yozuvi bo'lsin",
+    hint: '<img src="https://picsum.photos/200" alt="Tasodifiy rasm">\n<input placeholder="Isming">\n<button>Yuborish</button>',
+    files: fset('  <h1>Forma</h1>\n'),
+    check: function (d) {
+      var i = d.querySelector('img');
+      if (!i) return "<img> topilmadi.";
+      if (!(i.getAttribute('src') || '').trim()) return "<img> da src bo'sh.";
+      if (!(i.getAttribute('alt') || '').trim()) return "<img> da alt bo'sh — rasm nimaligini yoz.";
+      var inp = d.querySelector('input');
+      if (!inp) return "<input> topilmadi.";
+      if (!(inp.getAttribute('placeholder') || '').trim()) return "<input> da placeholder yo'q.";
+      var b = d.querySelector('button');
+      if (!b || !b.textContent.trim()) return "Yozuvli <button> topilmadi.";
+      return true;
+    } },
+  { id: 'h4', mode: 'F', group: 'HTML', title: 'Jadval', open: 'index.html',
+    task: "Sinf ro'yxati uchun jadval yarat:\n1) <table> ichida birinchi qator sarlavha bo'lsin: kamida 2 ta <th> (masalan Ism, Yosh)\n2) Keyin kamida bitta ma'lumot qatori: kamida 2 ta <td>",
+    hint: '<table>\n  <tr>\n    <th>Ism</th>\n    <th>Yosh</th>\n  </tr>\n  <tr>\n    <td>Ali</td>\n    <td>15</td>\n  </tr>\n</table>',
+    files: fset("  <h1>Sinf ro'yxati</h1>\n"),
+    check: function (d) {
+      var t = d.querySelector('table');
+      if (!t) return "<table> topilmadi.";
+      if (t.querySelectorAll('tr').length < 2) return "Kamida 2 ta qator (<tr>) kerak: biri sarlavha, biri ma'lumot.";
+      if (t.querySelectorAll('th').length < 2) return "Sarlavha qatorida kamida 2 ta <th> bo'lsin.";
+      if (t.querySelectorAll('td').length < 2) return "Ma'lumot qatorida kamida 2 ta <td> bo'lsin.";
+      return true;
+    } },
+  { id: 'h5', mode: 'F', group: 'HTML', title: 'Forma', open: 'index.html',
+    task: "Kirish formasini yarat. <form> ichida:\n1) login uchun <input type=\"text\">\n2) parol uchun <input type=\"password\">\n3) yozuvli <button>",
+    hint: '<form>\n  <input type="text" placeholder="Login">\n  <input type="password" placeholder="Parol">\n  <button>Kirish</button>\n</form>',
+    files: fset('  <h1>Kirish</h1>\n'),
+    check: function (d) {
+      var f = d.querySelector('form');
+      if (!f) return "<form> topilmadi.";
+      if (!f.querySelector('input:not([type]), input[type="text"], input[type="email"]')) return 'Forma ichida login uchun <input type="text"> yo\'q.';
+      if (!f.querySelector('input[type="password"]')) return 'Forma ichida <input type="password"> yo\'q.';
+      var b = f.querySelector('button');
+      if (!b || !b.textContent.trim()) return "Forma ichida yozuvli <button> yo'q.";
+      return true;
+    } },
+  { id: 'h6', mode: 'F', group: 'HTML', title: 'Sahifa tuzilishi', open: 'index.html',
+    task: "Haqiqiy saytlardagidek tuzilma yarat:\n1) <header> — ichida <nav>, uning ichida kamida 2 ta <a> havola\n2) <main> — ichida <h1> sarlavha\n3) <footer> — ichida biror matn",
+    hint: '<header>\n  <nav>\n    <a href="#">Bosh sahifa</a>\n    <a href="#">Biz haqimizda</a>\n  </nav>\n</header>\n<main>\n  <h1>Xush kelibsiz</h1>\n</main>\n<footer>\n  <p>CodeLab 2026</p>\n</footer>',
+    files: fset('  <!-- shu yerga yoz -->\n'),
+    check: function (d) {
+      var h = d.querySelector('header'), m = d.querySelector('main'), f = d.querySelector('footer');
+      if (!h) return "<header> topilmadi.";
+      var n = h.querySelector('nav');
+      if (!n) return "<header> ichida <nav> yo'q.";
+      if (n.querySelectorAll('a').length < 2) return "<nav> ichida kamida 2 ta <a> havola bo'lsin.";
+      if (!m) return "<main> topilmadi.";
+      if (!m.querySelector('h1') || !m.querySelector('h1').textContent.trim()) return "<main> ichida matnli <h1> yo'q.";
+      if (!f) return "<footer> topilmadi.";
+      if (!f.textContent.trim()) return "<footer> ichi bo'sh.";
+      return true;
+    } },
+  { id: 'c1', mode: 'F', group: 'CSS', title: 'Ranglar', open: 'style.css',
+    task: "style.css faylida:\n1) h1 rangini qizil qil (color: red)\n2) body ga oq bo'lmagan fon rangi ber (background)",
+    hint: 'h1 {\n  color: red;\n}\nbody {\n  background: lightyellow;\n}',
+    files: fset('  <h1>Salom, CSS!</h1>\n  <p>Bu sahifani bezaymiz.</p>'),
+    check: function (d, w) {
+      var h = d.querySelector('h1');
+      if (!h) return "index.html dagi <h1> o'chib ketibdi — «Boshidan» ni bos.";
+      if (w.getComputedStyle(h).color !== 'rgb(255, 0, 0)') return "h1 rangi qizil emas. h1 { color: red; } yoz.";
+      var bg = w.getComputedStyle(d.body).backgroundColor;
+      if (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent' || bg === 'rgb(255, 255, 255)') return "body foni hali oq. body { background: ...; } yoz.";
+      return true;
+    } },
+  { id: 'c2', mode: 'F', group: 'CSS', title: 'Chiroyli tugma', open: 'style.css',
+    task: "Tugmani bezat (style.css da button uchun):\n1) padding kamida 10px\n2) border-radius kamida 8px\n3) yozuv rangi oq (color: white)\n4) o'zing yoqtirgan background",
+    hint: 'button {\n  padding: 12px 20px;\n  border-radius: 10px;\n  color: white;\n  background: green;\n  border: 0;\n}',
+    files: fset('  <h1>Tugma</h1>\n  <button>Meni bos</button>'),
+    check: function (d, w) {
+      var b = d.querySelector('button');
+      if (!b) return "index.html dagi <button> o'chib ketibdi — «Boshidan» ni bos.";
+      var cs = w.getComputedStyle(b);
+      if (parseFloat(cs.paddingTop) < 10) return "padding 10px dan kam.";
+      if (parseFloat(cs.borderTopLeftRadius) < 8) return "border-radius 8px dan kam.";
+      if (cs.color !== 'rgb(255, 255, 255)') return "Yozuv rangi oq emas: color: white; yoz.";
+      return true;
+    } },
+  { id: 'c3', mode: 'F', group: 'CSS', title: 'Class bilan ishlash', open: 'style.css',
+    task: "Sahifada class=\"quti\" bo'lgan <div> bor. style.css da .quti uchun:\n1) chegara ber (border)\n2) matnni o'rtaga qo'y (text-align: center)\n3) ichki bo'sh joy ber (padding kamida 10px)",
+    hint: '.quti {\n  border: 2px solid blue;\n  text-align: center;\n  padding: 16px;\n}',
+    files: fset('  <div class="quti">Men qutiman</div>\n  <p>Men esa oddiy matnman</p>'),
+    check: function (d, w) {
+      var q = d.querySelector('.quti');
+      if (!q) return 'class="quti" li element topilmadi — «Boshidan» ni bos.';
+      var cs = w.getComputedStyle(q);
+      if (parseFloat(cs.borderTopWidth) <= 0 || cs.borderTopStyle === 'none') return ".quti da chegara yo'q: border: 2px solid blue; yoz. (Nuqta bilan boshlanadi: .quti)";
+      if (cs.textAlign !== 'center') return "Matn o'rtada emas: text-align: center;";
+      if (parseFloat(cs.paddingTop) < 10) return "padding 10px dan kam.";
+      return true;
+    } },
+  { id: 'c4', mode: 'F', group: 'CSS', title: 'Flexbox: yonma-yon joylash', open: 'style.css',
+    task: "Uchta quti hozir ustma-ust turibdi. .qator uchun yoz:\n1) display: flex — qutilar yonma-yon tursin\n2) gap kamida 10px — oralarida joy bo'lsin\n3) justify-content: center — o'rtaga yig'ilsin",
+    hint: '.qator {\n  display: flex;\n  gap: 12px;\n  justify-content: center;\n}',
+    files: fset('  <div class="qator">\n    <div class="quti">1</div>\n    <div class="quti">2</div>\n    <div class="quti">3</div>\n  </div>', '.quti {\n  padding: 20px;\n  background: lightblue;\n}\n'),
+    check: function (d, w) {
+      var q = d.querySelector('.qator');
+      if (!q) return 'class="qator" li element topilmadi — «Boshidan» ni bos.';
+      var cs = w.getComputedStyle(q);
+      if (cs.display !== 'flex') return ".qator da display: flex; yo'q.";
+      if (!(parseFloat(cs.columnGap) >= 10)) return "gap 10px dan kam yoki yozilmagan: gap: 12px;";
+      if (cs.justifyContent !== 'center') return "justify-content: center; yozilmagan.";
+      return true;
+    } },
+  { id: 'c5', mode: 'F', group: 'CSS', title: 'Karta', open: 'style.css',
+    task: ".karta ni chiroyli kartaga aylantir:\n1) padding kamida 16px\n2) border-radius kamida 12px\n3) soya ber: box-shadow",
+    hint: '.karta {\n  padding: 20px;\n  border-radius: 16px;\n  box-shadow: 0 4px 12px gray;\n  background: white;\n}',
+    files: fset('  <div class="karta">\n    <h2>Toshkent</h2>\n    <p>O\'zbekiston poytaxti</p>\n  </div>'),
+    check: function (d, w) {
+      var k = d.querySelector('.karta');
+      if (!k) return 'class="karta" li element topilmadi — «Boshidan» ni bos.';
+      var cs = w.getComputedStyle(k);
+      if (parseFloat(cs.paddingTop) < 16) return "padding 16px dan kam.";
+      if (parseFloat(cs.borderTopLeftRadius) < 12) return "border-radius 12px dan kam.";
+      if (cs.boxShadow === 'none') return "Soya yo'q: box-shadow: 0 4px 12px gray; yoz.";
+      return true;
+    } },
+  { id: 'c6', mode: 'F', group: 'CSS', title: 'Hover va silliq o\'tish', open: 'style.css',
+    task: "Tugma ustiga borilganda rangi silliq o'zgarsin:\n1) .btn ga transition ber (masalan 0.3s)\n2) .btn:hover uchun boshqa background yoz",
+    hint: '.btn {\n  padding: 12px 20px;\n  transition: 0.3s;\n}\n.btn:hover {\n  background: orange;\n}',
+    files: fset('  <button class="btn">Ustimga kel</button>'),
+    check: function (d, w) {
+      var b = d.querySelector('.btn');
+      if (!b) return 'class="btn" li tugma topilmadi — «Boshidan» ni bos.';
+      if (!(parseFloat(w.getComputedStyle(b).transitionDuration) > 0)) return ".btn da transition yo'q: transition: 0.3s;";
+      var found = false;
+      for (var i = 0; i < d.styleSheets.length; i++) {
+        var rules;
+        try { rules = d.styleSheets[i].cssRules; } catch (e) { continue; }
+        for (var j = 0; j < rules.length; j++) {
+          var r = rules[j];
+          if (r.selectorText && r.selectorText.indexOf(':hover') > -1 && r.style && (r.style.backgroundColor || r.style.background)) found = true;
+        }
+      }
+      if (!found) return ".btn:hover { background: ...; } qoidasi topilmadi.";
+      return true;
+    } },
+  { id: 'j1', mode: 'F', group: 'JavaScript', title: 'Tugma bosilganda', open: 'script.js',
+    task: "script.js da shunday qil: id=\"btn\" tugmasi bosilganda id=\"matn\" dagi yozuv aynan Salom ga o'zgarsin.",
+    hint: 'document.getElementById("btn").onclick = function () {\n  document.getElementById("matn").innerText = "Salom";\n};',
+    files: fset('  <p id="matn">...</p>\n  <button id="btn">Bos</button>', '', '// shu yerga yoz\n'),
+    check: function (d) {
+      var b = d.getElementById('btn'), m = d.getElementById('matn');
+      if (!b || !m) return "index.html dagi #btn yoki #matn o'chib ketibdi — «Boshidan» ni bos.";
+      b.click();
+      var t = m.textContent.trim();
+      if (t !== 'Salom') return 'Tugma bosilgach yozuv "Salom" bo\'lishi kerak edi, hozir: "' + t + '"';
+      return true;
+    } },
+  { id: 'j2', mode: 'F', group: 'JavaScript', title: 'Hisoblagich', open: 'script.js',
+    task: "id=\"plus\" tugmasi har bosilganda id=\"son\" dagi son 1 taga oshsin (0 → 1 → 2 → 3 ...).",
+    hint: 'var son = 0;\ndocument.getElementById("plus").onclick = function () {\n  son = son + 1;\n  document.getElementById("son").innerText = son;\n};',
+    files: fset('  <h1 id="son">0</h1>\n  <button id="plus">+1</button>', '', '// shu yerga yoz\n'),
+    check: function (d) {
+      var b = d.getElementById('plus'), s = d.getElementById('son');
+      if (!b || !s) return "index.html dagi #plus yoki #son o'chib ketibdi — «Boshidan» ni bos.";
+      b.click(); b.click(); b.click();
+      var t = s.textContent.trim();
+      if (t !== '3') return '3 marta bosilgach "3" chiqishi kerak edi, hozir: "' + t + '"';
+      return true;
+    } },
+  { id: 'j3', mode: 'F', group: 'JavaScript', title: 'Inputdan o\'qish', open: 'script.js',
+    task: "id=\"btn\" bosilganda id=\"ism\" inputiga yozilgan ism id=\"natija\" da salom bilan chiqsin.\nMasalan input: Ali → natija: Salom, Ali!",
+    hint: 'document.getElementById("btn").onclick = function () {\n  var ism = document.getElementById("ism").value;\n  document.getElementById("natija").innerText = "Salom, " + ism + "!";\n};',
+    files: fset('  <input id="ism" placeholder="Isming">\n  <button id="btn">Salom ber</button>\n  <p id="natija"></p>', '', '// shu yerga yoz\n'),
+    check: function (d) {
+      var i = d.getElementById('ism'), b = d.getElementById('btn'), n = d.getElementById('natija');
+      if (!i || !b || !n) return "index.html dagi elementlar o'chib ketibdi — «Boshidan» ni bos.";
+      i.value = 'Ali'; b.click();
+      if (n.textContent.indexOf('Ali') === -1) return 'Inputga "Ali" yozib tugma bosildi, lekin natijada "Ali" yo\'q. Hozir: "' + n.textContent.trim() + '"';
+      i.value = 'Laylo'; b.click();
+      if (n.textContent.indexOf('Laylo') === -1) return "Ism o'zgarganda natija yangilanmadi — qiymatni tugma bosilgan paytda o'qi (.value ni funksiya ichida ol).";
+      return true;
+    } },
+  { id: 'j4', mode: 'F', group: 'JavaScript', title: 'Rangni o\'zgartirish', open: 'script.js',
+    task: "id=\"btn\" tugmasi bosilganda sahifa foni sariq bo'lsin (yellow).\nEslatma: sahifa foni — document.body.style.background",
+    hint: 'document.getElementById("btn").onclick = function () {\n  document.body.style.background = "yellow";\n};',
+    files: fset('  <h1>Rang</h1>\n  <button id="btn">Sariq qil</button>', '', '// shu yerga yoz\n'),
+    check: function (d, w) {
+      var b = d.getElementById('btn');
+      if (!b) return "index.html dagi #btn o'chib ketibdi — «Boshidan» ni bos.";
+      if (w.getComputedStyle(d.body).backgroundColor === 'rgb(255, 255, 0)') return "Fon tugma bosilmasdan oldin sariq bo'lib qolgan — rang faqat bosilganda o'zgarsin.";
+      b.click();
+      if (w.getComputedStyle(d.body).backgroundColor !== 'rgb(255, 255, 0)') return "Tugma bosildi, lekin fon sariq bo'lmadi.";
+      return true;
+    } },
+  { id: 'j5', mode: 'F', group: 'JavaScript', title: 'Ko\'rsatish va yashirish', open: 'script.js',
+    task: "id=\"btn\" bosilganda id=\"sir\" dagi matn yashirinsin, yana bosilganda qayta ko'rinsin.\nEslatma: yashirish — style.display = \"none\", ko'rsatish — style.display = \"block\"",
+    hint: 'var sir = document.getElementById("sir");\n\ndocument.getElementById("btn").onclick = function () {\n  if (sir.style.display === "none") {\n    sir.style.display = "block";\n  } else {\n    sir.style.display = "none";\n  }\n};',
+    files: fset('  <button id="btn">Ko\'rsat / yashir</button>\n  <p id="sir">Bu sirli matn</p>', '', '// shu yerga yoz\n'),
+    check: function (d, w) {
+      var b = d.getElementById('btn'), s = d.getElementById('sir');
+      if (!b || !s) return "index.html dagi #btn yoki #sir o'chib ketibdi — «Boshidan» ni bos.";
+      if (w.getComputedStyle(s).display === 'none') return "Matn boshida ko'rinib turishi kerak.";
+      b.click();
+      if (w.getComputedStyle(s).display !== 'none') return "1-bosishda matn yashirinmadi.";
+      b.click();
+      if (w.getComputedStyle(s).display === 'none') return "2-bosishda matn qayta ko'rinmadi — if/else bilan ikkala holatni yoz.";
+      return true;
+    } },
+  { id: 'j6', mode: 'F', group: 'JavaScript', title: 'Ro\'yxatga qo\'shish', open: 'script.js',
+    task: "id=\"qosh\" bosilganda id=\"ish\" inputidagi matn id=\"royxat\" ro'yxatiga yangi <li> bo'lib qo'shilsin.\nEslatma: yangi element — document.createElement(\"li\"), qo'shish — appendChild",
+    hint: 'document.getElementById("qosh").onclick = function () {\n  var inp = document.getElementById("ish");\n  var li = document.createElement("li");\n  li.innerText = inp.value;\n  document.getElementById("royxat").appendChild(li);\n  inp.value = "";\n};',
+    files: fset('  <input id="ish" placeholder="Yangi ish">\n  <button id="qosh">Qo\'shish</button>\n  <ul id="royxat"></ul>', '', '// shu yerga yoz\n'),
+    check: function (d) {
+      var i = d.getElementById('ish'), b = d.getElementById('qosh'), u = d.getElementById('royxat');
+      if (!i || !b || !u) return "index.html dagi elementlar o'chib ketibdi — «Boshidan» ni bos.";
+      i.value = 'Non'; b.click();
+      var li = u.querySelectorAll('li');
+      if (li.length !== 1) return "Bir marta bosilganda ro'yxatda 1 ta <li> bo'lishi kerak, hozir: " + li.length;
+      if (li[0].textContent.indexOf('Non') === -1) return 'Qo\'shilgan <li> ichida inputdagi matn ("Non") yo\'q.';
+      i.value = 'Sut'; b.click();
+      li = u.querySelectorAll('li');
+      if (li.length !== 2 || li[1].textContent.indexOf('Sut') === -1) return "Ikkinchi marta bosilganda yangi <li> qo'shilmadi.";
+      return true;
+    } },
+  { id: 'j7', mode: 'F', group: 'JavaScript', title: 'Massiv va sikl', open: 'script.js',
+    task: "mevalar massivi berilgan. for sikli bilan har bir mevani id=\"royxat\" ichiga alohida <li> qilib chiqar.\nEslatma: massiv uzunligi — mevalar.length, i-element — mevalar[i]",
+    hint: 'var mevalar = ["olma", "anor", "uzum"];\n\nfor (var i = 0; i < mevalar.length; i++) {\n  var li = document.createElement("li");\n  li.innerText = mevalar[i];\n  document.getElementById("royxat").appendChild(li);\n}',
+    files: fset('  <h1>Mevalar</h1>\n  <ul id="royxat"></ul>', '', 'var mevalar = ["olma", "anor", "uzum"];\n\n// shu yerdan davom et\n'),
+    check: function (d) {
+      var u = d.getElementById('royxat');
+      if (!u) return "index.html dagi #royxat o'chib ketibdi — «Boshidan» ni bos.";
+      var li = u.querySelectorAll('li'), want = ['olma', 'anor', 'uzum'];
+      if (li.length !== 3) return "Ro'yxatda 3 ta <li> bo'lishi kerak, hozir: " + li.length;
+      for (var i = 0; i < 3; i++) if (li[i].textContent.trim() !== want[i]) return (i + 1) + '-element "' + want[i] + '" bo\'lishi kerak, hozir: "' + li[i].textContent.trim() + '"';
+      return true;
+    } },
+  { id: 'x1', mode: 'F', group: 'Loyiha: HTML + CSS + JS', title: 'Like tugmasi', open: 'index.html',
+    task: "Uchala faylni birga ishlatamiz.\n\nindex.html: id=\"like\" tugma va yonida id=\"son\" <span> (ichida 0)\n\nstyle.css: #like uchun cursor: pointer va border-radius kamida 8px;\n.bosildi klassi uchun color: red\n\nscript.js: tugma har bosilganda son 1 taga oshsin va tugmaga bosildi klassi qo'shilsin",
+    hint: '--- index.html (body ichiga) ---\n<button id="like">❤ Yoqdi</button>\n<span id="son">0</span>\n\n--- style.css ---\n#like {\n  padding: 12px 20px;\n  border-radius: 12px;\n  cursor: pointer;\n}\n.bosildi {\n  color: red;\n}\n\n--- script.js ---\nvar son = 0;\ndocument.getElementById("like").onclick = function () {\n  son = son + 1;\n  document.getElementById("son").innerText = son;\n  this.classList.add("bosildi");\n};',
+    files: fset('  <!-- shu yerga yoz -->\n', '', '// shu yerga yoz\n'),
+    check: function (d, w) {
+      var b = d.getElementById('like'), s = d.getElementById('son');
+      if (!b) return 'index.html da id="like" tugma yo\'q.';
+      if (!s) return 'index.html da id="son" element yo\'q.';
+      if (s.textContent.trim() !== '0') return '#son ichida boshida 0 turishi kerak.';
+      var cs = w.getComputedStyle(b);
+      if (cs.cursor !== 'pointer') return "style.css: #like da cursor: pointer; yo'q.";
+      if (parseFloat(cs.borderTopLeftRadius) < 8) return "style.css: #like da border-radius 8px dan kam.";
+      b.click(); b.click();
+      if (s.textContent.trim() !== '2') return 'script.js: 2 marta bosilgach #son da 2 chiqishi kerak, hozir: "' + s.textContent.trim() + '"';
+      if (!b.classList.contains('bosildi')) return "script.js: tugmaga bosildi klassi qo'shilmadi (classList.add).";
+      if (w.getComputedStyle(b).color !== 'rgb(255, 0, 0)') return "style.css: .bosildi { color: red; } ishlamayapti.";
+      return true;
+    } },
+  { id: 'x2', mode: 'F', group: 'Loyiha: HTML + CSS + JS', title: 'Tungi rejim', open: 'index.html',
+    task: "Saytlardagi tungi rejim tugmasini yasaymiz.\n\nindex.html: id=\"rejim\" tugma\n\nstyle.css: body da tun klassi bo'lganda fon qora (black), yozuv oq (white) bo'lsin\n\nscript.js: tugma bosilganda body ga tun klassi qo'shilsin, yana bosilganda olib tashlansin (classList.toggle)",
+    hint: '--- index.html (body ichiga) ---\n<h1>Tungi rejim</h1>\n<button id="rejim">🌙 Almashtirish</button>\n\n--- style.css ---\nbody.tun {\n  background: black;\n  color: white;\n}\n\n--- script.js ---\ndocument.getElementById("rejim").onclick = function () {\n  document.body.classList.toggle("tun");\n};',
+    files: fset('  <!-- shu yerga yoz -->\n', '', '// shu yerga yoz\n'),
+    check: function (d, w) {
+      var b = d.getElementById('rejim');
+      if (!b) return 'index.html da id="rejim" tugma yo\'q.';
+      if (d.body.classList.contains('tun')) return "Sahifa boshida kunduzgi rejimda bo'lsin (tun klassi faqat bosilganda qo'shiladi).";
+      b.click();
+      if (!d.body.classList.contains('tun')) return "script.js: bosilganda body ga tun klassi qo'shilmadi.";
+      var cs = w.getComputedStyle(d.body);
+      if (cs.backgroundColor !== 'rgb(0, 0, 0)') return "style.css: tun rejimida fon qora emas — body.tun { background: black; }";
+      if (cs.color !== 'rgb(255, 255, 255)') return "style.css: tun rejimida yozuv oq emas — color: white;";
+      b.click();
+      if (d.body.classList.contains('tun')) return "script.js: ikkinchi bosishda tun klassi olib tashlanmadi — classList.toggle ishlat.";
+      return true;
+    } },
+  { id: 'x3', mode: 'F', group: 'Loyiha: HTML + CSS + JS', title: 'Qo\'shuvchi kalkulyator', open: 'index.html',
+    task: "Ikki sonni qo'shadigan kalkulyator.\n\nindex.html: id=\"a\" va id=\"b\" inputlar, id=\"hisobla\" tugma, id=\"natija\" <p>\n\nstyle.css: #hisobla uchun padding kamida 10px va oq yozuv (color: white)\n\nscript.js: tugma bosilganda ikki son yig'indisi #natija da chiqsin.\nDiqqat: input qiymati matn bo'ladi — Number() bilan songa aylantir, aks holda 7 + 5 = 75 chiqadi!",
+    hint: '--- index.html (body ichiga) ---\n<input id="a" type="number">\n<input id="b" type="number">\n<button id="hisobla">Qo\'shish</button>\n<p id="natija"></p>\n\n--- style.css ---\n#hisobla {\n  padding: 12px 20px;\n  color: white;\n  background: green;\n  border: 0;\n  border-radius: 10px;\n}\n\n--- script.js ---\ndocument.getElementById("hisobla").onclick = function () {\n  var a = Number(document.getElementById("a").value);\n  var b = Number(document.getElementById("b").value);\n  document.getElementById("natija").innerText = a + b;\n};',
+    files: fset('  <!-- shu yerga yoz -->\n', '', '// shu yerga yoz\n'),
+    check: function (d, w) {
+      var a = d.getElementById('a'), b = d.getElementById('b'), h = d.getElementById('hisobla'), n = d.getElementById('natija');
+      if (!a || !b) return 'index.html da id="a" va id="b" inputlar bo\'lishi kerak.';
+      if (!h) return 'index.html da id="hisobla" tugma yo\'q.';
+      if (!n) return 'index.html da id="natija" element yo\'q.';
+      var cs = w.getComputedStyle(h);
+      if (parseFloat(cs.paddingTop) < 10) return "style.css: #hisobla da padding 10px dan kam.";
+      if (cs.color !== 'rgb(255, 255, 255)') return "style.css: #hisobla yozuvi oq emas — color: white;";
+      a.value = '7'; b.value = '5'; h.click();
+      var t = n.textContent;
+      if (t.indexOf('75') > -1) return "7 + 5 = 75 chiqdi: sonlar matn bo'lib qo'shilyapti. Number(...) bilan songa aylantir.";
+      if (t.indexOf('12') === -1) return '7 va 5 kiritildi, natijada 12 chiqishi kerak edi. Hozir: "' + t.trim() + '"';
+      a.value = '10'; b.value = '20'; h.click();
+      if (n.textContent.indexOf('30') === -1) return "Sonlar o'zgarganda natija yangilanmadi — qiymatlarni tugma bosilgan paytda o'qi.";
+      return true;
+    } },
+  { id: 'x4', mode: 'F', group: 'Loyiha: HTML + CSS + JS', title: 'Parol tekshirgich', open: 'index.html',
+    task: "Parol uzunligini tekshiradigan forma.\n\nindex.html: id=\"parol\" input, id=\"tekshir\" tugma, id=\"xabar\" <p>\n\nstyle.css: .xato klassi — qizil (red), .togri klassi — yashil (green)\n\nscript.js: tugma bosilganda parol 6 ta belgidan kam bo'lsa #xabar ga Qisqa deb yoz va xato klassini ber; aks holda Yaxshi deb yoz va togri klassini ber",
+    hint: '--- index.html (body ichiga) ---\n<input id="parol" type="password" placeholder="Parol">\n<button id="tekshir">Tekshirish</button>\n<p id="xabar"></p>\n\n--- style.css ---\n.xato {\n  color: red;\n}\n.togri {\n  color: green;\n}\n\n--- script.js ---\ndocument.getElementById("tekshir").onclick = function () {\n  var parol = document.getElementById("parol").value;\n  var xabar = document.getElementById("xabar");\n  if (parol.length < 6) {\n    xabar.innerText = "Qisqa";\n    xabar.className = "xato";\n  } else {\n    xabar.innerText = "Yaxshi";\n    xabar.className = "togri";\n  }\n};',
+    files: fset('  <!-- shu yerga yoz -->\n', '', '// shu yerga yoz\n'),
+    check: function (d, w) {
+      var p = d.getElementById('parol'), t = d.getElementById('tekshir'), x = d.getElementById('xabar');
+      if (!p) return 'index.html da id="parol" input yo\'q.';
+      if (!t) return 'index.html da id="tekshir" tugma yo\'q.';
+      if (!x) return 'index.html da id="xabar" element yo\'q.';
+      p.value = 'abc'; t.click();
+      if (x.textContent.indexOf('Qisqa') === -1) return 'Parol "abc" (3 ta belgi) uchun Qisqa chiqishi kerak. Hozir: "' + x.textContent.trim() + '"';
+      if (w.getComputedStyle(x).color !== 'rgb(255, 0, 0)') return "Qisqa xabari qizil emas: xato klassi berilganini va .xato { color: red; } ni tekshir.";
+      p.value = 'abcdef12'; t.click();
+      if (x.textContent.indexOf('Yaxshi') === -1) return 'Parol "abcdef12" uchun Yaxshi chiqishi kerak. Hozir: "' + x.textContent.trim() + '"';
+      if (w.getComputedStyle(x).color !== 'rgb(0, 128, 0)') return "Yaxshi xabari yashil emas: togri klassi berilganini va .togri { color: green; } ni tekshir.";
+      return true;
+    } },
+  { id: 'p1', mode: 'B', group: 'Python', title: 'print()', open: 'main.py',
+    task: "Ikki qator chiqar:\n1-qator: Salom, Dunyo!\n2-qator: o'z isming",
+    hint: 'print("Salom, Dunyo!")\nprint("Ali")',
+    files: { 'main.py': '# shu yerga yoz\n' },
+    cases: [{ expect: function (o) {
+      var l = o.split('\n');
+      if (l[0] !== 'Salom, Dunyo!') return '1-qator aynan  Salom, Dunyo!  bo\'lishi kerak. Seniki: ' + (l[0] || '(bo\'sh)');
+      if (l.length < 2 || !l[1].trim()) return "2-qatorda isming chiqmadi — yana bitta print() yoz.";
+      return true;
+    } }] },
+  { id: 'p2', mode: 'B', group: 'Python', title: "O'zgaruvchilar", open: 'main.py',
+    task: "a va b o'zgaruvchilari berilgan. Ularning yig'indisini yigindi degan o'zgaruvchiga saqla va print bilan chiqar.\n(Javobni o'zing hisoblab yozma — Python hisoblasin.)",
+    hint: 'yigindi = a + b\nprint(yigindi)',
+    files: { 'main.py': 'a = 7\nb = 5\n\n# shu yerdan davom et\n' },
+    code: function (c) { return /\ba\s*\+\s*b\b|\bb\s*\+\s*a\b/.test(c) ? true : "a + b ni Python hisoblasin: yigindi = a + b"; },
+    cases: [{ expect: '12' }] },
+  { id: 'p3', mode: 'B', group: 'Python', title: 'input()', open: 'main.py',
+    task: "Foydalanuvchidan ismini so'ra va salom ber.\nMasalan Ali kiritilsa, aynan shunday chiqsin:\nSalom, Ali!",
+    hint: 'ism = input("Isming: ")\nprint("Salom, " + ism + "!")',
+    files: { 'main.py': '# shu yerga yoz\n' },
+    cases: [{ inputs: ['Ali'], expect: 'Salom, Ali!' }, { inputs: ['Laylo'], expect: 'Salom, Laylo!' }] },
+  { id: 'p4', mode: 'B', group: 'Python', title: 'if / else', open: 'main.py',
+    task: "Kiritilgan son juft bo'lsa Juft, aks holda Toq deb chiqar.\nEslatma: son % 2 — sonni 2 ga bo'lgandagi qoldiq.",
+    hint: 'if son % 2 == 0:\n    print("Juft")\nelse:\n    print("Toq")',
+    files: { 'main.py': 'son = int(input("Son kiriting: "))\n\n# shu yerdan davom et\n' },
+    cases: [{ inputs: ['4'], expect: 'Juft' }, { inputs: ['7'], expect: 'Toq' }, { inputs: ['0'], expect: 'Juft' }] },
+  { id: 'p5', mode: 'B', group: 'Python', title: 'for sikli', open: 'main.py',
+    task: "for sikli bilan 1 dan 10 gacha sonlarni chiqar — har biri alohida qatorda.",
+    hint: 'for i in range(1, 11):\n    print(i)',
+    files: { 'main.py': '# shu yerga yoz\n' },
+    code: function (c) { return /\b(for|while)\b/.test(c) ? true : "Sikl ishlat: for i in range(1, 11):"; },
+    cases: [{ expect: '1\n2\n3\n4\n5\n6\n7\n8\n9\n10' }] },
+  { id: 'p6', mode: 'B', group: 'Python', title: "Yig'indini hisoblash", open: 'main.py',
+    task: "1 dan 100 gacha barcha sonlar yig'indisini sikl bilan hisobla va faqat natijani chiqar.",
+    hint: 'jami = 0\nfor i in range(1, 101):\n    jami = jami + i\nprint(jami)',
+    files: { 'main.py': 'jami = 0\n\n# shu yerdan davom et\n' },
+    code: function (c) { return /\b(for|while)\b|\bsum\s*\(/.test(c) ? true : "Javobni o'zing yozma — for sikli bilan hisobla."; },
+    cases: [{ expect: '5050' }] },
+  { id: 'p7', mode: 'B', group: 'Python', title: "Ro'yxat (list)", open: 'main.py',
+    task: "mevalar ro'yxati berilgan.\n1) Har bir mevani alohida qatorda chiqar (for bilan)\n2) Oxirgi qatorda mevalar sonini chiqar (len bilan)",
+    hint: 'for m in mevalar:\n    print(m)\nprint(len(mevalar))',
+    files: { 'main.py': 'mevalar = ["olma", "anor", "uzum", "nok"]\n\n# shu yerdan davom et\n' },
+    code: function (c) {
+      if (!/\bfor\b/.test(c)) return "Mevalarni for sikli bilan chiqar.";
+      if (!/\blen\s*\(/.test(c)) return "Sonini len(mevalar) bilan chiqar.";
+      return true;
+    },
+    cases: [{ expect: 'olma\nanor\nuzum\nnok\n4' }] },
+  { id: 'p8', mode: 'B', group: 'Python', title: 'Funksiya (def)', open: 'main.py',
+    task: "kvadrat degan funksiya yoz: u bitta son oladi va shu sonning kvadratini (o'zini o'ziga ko'paytmasini) return qiladi.\nPastdagi print qatorlariga tegma.",
+    hint: 'def kvadrat(n):\n    return n * n',
+    files: { 'main.py': '# funksiyani shu yerga yoz\n\n\nprint(kvadrat(4))\nprint(kvadrat(9))\n' },
+    code: function (c) {
+      if (!/def\s+kvadrat\s*\(/.test(c)) return "def kvadrat(n): deb boshlanadigan funksiya topilmadi.";
+      if (!/\breturn\b/.test(c)) return "Funksiya natijani return bilan qaytarishi kerak.";
+      return true;
+    },
+    cases: [{ expect: '16\n81' }] },
+  { id: 'p9', mode: 'B', group: 'Python', title: 'while sikli', open: 'main.py',
+    task: "Raketa uchishi oldidan sanoq: while sikli bilan 5 dan 1 gacha sonlarni chiqar, oxirida Start! deb yoz.",
+    hint: 'while son > 0:\n    print(son)\n    son = son - 1\nprint("Start!")',
+    files: { 'main.py': 'son = 5\n\n# shu yerdan davom et\n' },
+    code: function (c) { return /\bwhile\b/.test(c) ? true : "Bu darsda while sikli ishlat: while son > 0:"; },
+    cases: [{ expect: '5\n4\n3\n2\n1\nStart!' }] },
+  { id: 'p10', mode: 'B', group: 'Python', title: 'Matn bilan ishlash', open: 'main.py',
+    task: "Kiritilgan ismni:\n1-qatorda KATTA harflar bilan chiqar (.upper())\n2-qatorda nechta harfdan iboratligini chiqar (len())",
+    hint: 'print(ism.upper())\nprint(len(ism))',
+    files: { 'main.py': 'ism = input("Isming: ")\n\n# shu yerdan davom et\n' },
+    cases: [{ inputs: ['ali'], expect: 'ALI\n3' }, { inputs: ['Laylo'], expect: 'LAYLO\n5' }] },
+  { id: 'p11', mode: 'B', group: 'Python', title: "Lug'at (dict)", open: 'main.py',
+    task: "talaba lug'ati berilgan.\n1) Unga \"shahar\" kaliti bilan \"Toshkent\" qiymatini qo'sh\n2) Ismini chiqar\n3) Shahrini chiqar\n4) Lug'atda nechta kalit borligini chiqar (len)",
+    hint: 'talaba["shahar"] = "Toshkent"\nprint(talaba["ism"])\nprint(talaba["shahar"])\nprint(len(talaba))',
+    files: { 'main.py': 'talaba = {"ism": "Ali", "yosh": 15}\n\n# shu yerdan davom et\n' },
+    cases: [{ expect: 'Ali\nToshkent\n3' }] },
+  { id: 'p12', mode: 'B', group: 'Python', title: 'Eng katta son', open: 'main.py',
+    task: "Uchta son kiritiladi. Ularning eng kattasini chiqar.\nif / elif / else bilan solishtir.",
+    hint: 'if a >= b and a >= c:\n    print(a)\nelif b >= c:\n    print(b)\nelse:\n    print(c)',
+    files: { 'main.py': 'a = int(input("1-son: "))\nb = int(input("2-son: "))\nc = int(input("3-son: "))\n\n# eng kattasini chiqar\n' },
+    cases: [{ inputs: ['3', '9', '4'], expect: '9' }, { inputs: ['10', '2', '7'], expect: '10' }, { inputs: ['-1', '-5', '-3'], expect: '-1' }, { inputs: ['2', '2', '8'], expect: '8' }] },
+  { id: 'p13', mode: 'B', group: 'Python', title: "Ro'yxatni to'ldirish", open: 'main.py',
+    task: "Bo'sh ro'yxat yarat va sikl bilan 1 dan 20 gacha bo'lgan juft sonlarni unga qo'sh (.append()). Oxirida ro'yxatni chiqar.",
+    hint: 'juftlar = []\nfor i in range(1, 21):\n    if i % 2 == 0:\n        juftlar.append(i)\nprint(juftlar)',
+    files: { 'main.py': '# shu yerga yoz\n' },
+    code: function (c) { return /\b(for|while)\b/.test(c) ? true : "Sonlarni qo'lda yozma — for sikli bilan qo'sh."; },
+    cases: [{ expect: '[2, 4, 6, 8, 10, 12, 14, 16, 18, 20]' }] },
+  { id: 'p14', mode: 'B', group: 'Python', title: 'Funksiyaga qiymat berish', open: 'main.py',
+    task: "salom degan funksiya yoz: u ism oladi va Salom, ISM! ko'rinishidagi matnni return qiladi.\nPastdagi print qatorlariga tegma.",
+    hint: 'def salom(ism):\n    return "Salom, " + ism + "!"',
+    files: { 'main.py': '# funksiyani shu yerga yoz\n\n\nprint(salom("Ali"))\nprint(salom("Vali"))\n' },
+    code: function (c) {
+      if (!/def\s+salom\s*\(/.test(c)) return "def salom(ism): deb boshlanadigan funksiya topilmadi.";
+      if (!/\breturn\b/.test(c)) return "Funksiya matnni return bilan qaytarishi kerak (print emas).";
+      return true;
+    },
+    cases: [{ expect: 'Salom, Ali!\nSalom, Vali!' }] },
+  { id: 'q1', mode: 'B', group: 'Python loyihalar', title: 'Kalkulyator', open: 'main.py',
+    task: "Ikki son va amal kiritiladi. Amalga qarab natijani chiqar:\n+ qo'shish, - ayirish, * ko'paytirish, / bo'lish\nMasalan: 6, *, 7 → 42",
+    hint: 'if amal == "+":\n    print(a + b)\nelif amal == "-":\n    print(a - b)\nelif amal == "*":\n    print(a * b)\nelif amal == "/":\n    print(a / b)',
+    files: { 'main.py': 'a = int(input("1-son: "))\namal = input("Amal (+ - * /): ")\nb = int(input("2-son: "))\n\n# shu yerdan davom et\n' },
+    cases: [{ inputs: ['7', '+', '5'], expect: '12' }, { inputs: ['9', '-', '4'], expect: '5' }, { inputs: ['6', '*', '7'], expect: '42' },
+      { inputs: ['8', '/', '2'], expect: function (o) { return parseFloat(o) === 4 && o.split('\n').length === 1 ? true : 'Kiritilgan qiymat: 8, /, 2\nKutilgan natija: 4.0\n\nSeniki:\n' + (o || '(hech narsa chiqmadi)'); } }] },
+  { id: 'q2', mode: 'B', group: 'Python loyihalar', title: 'Baho qo\'yuvchi', open: 'main.py',
+    task: "Ball (0–100) kiritiladi. Bahosini chiqar:\n86 va undan yuqori → 5\n71 dan 85 gacha → 4\n56 dan 70 gacha → 3\nundan past → 2",
+    hint: 'if ball >= 86:\n    print(5)\nelif ball >= 71:\n    print(4)\nelif ball >= 56:\n    print(3)\nelse:\n    print(2)',
+    files: { 'main.py': 'ball = int(input("Ball: "))\n\n# shu yerdan davom et\n' },
+    cases: [{ inputs: ['90'], expect: '5' }, { inputs: ['86'], expect: '5' }, { inputs: ['85'], expect: '4' }, { inputs: ['71'], expect: '4' }, { inputs: ['56'], expect: '3' }, { inputs: ['55'], expect: '2' }] },
+  { id: 'q3', mode: 'B', group: 'Python loyihalar', title: 'FizzBuzz', open: 'main.py',
+    task: "Dasturchilar suhbatidagi mashhur masala. 1 dan 15 gacha sonlarni chiqar, lekin:\n3 ga bo'linsa son o'rniga Fizz\n5 ga bo'linsa Buzz\n3 ga ham, 5 ga ham bo'linsa FizzBuzz",
+    hint: 'for i in range(1, 16):\n    if i % 15 == 0:\n        print("FizzBuzz")\n    elif i % 3 == 0:\n        print("Fizz")\n    elif i % 5 == 0:\n        print("Buzz")\n    else:\n        print(i)',
+    files: { 'main.py': '# shu yerga yoz\n' },
+    code: function (c) { return /\b(for|while)\b/.test(c) ? true : "Sikl ishlat: for i in range(1, 16):"; },
+    cases: [{ expect: '1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz' }] },
+  { id: 'q4', mode: 'B', group: 'Python loyihalar', title: 'Gapni tahlil qilish', open: 'main.py',
+    task: "Gap kiritiladi va so'zlarga bo'linadi (sozlar ro'yxati tayyor).\n1-qatorda so'zlar sonini chiqar\n2-qatorda eng uzun so'zni chiqar",
+    hint: 'print(len(sozlar))\nuzun = ""\nfor s in sozlar:\n    if len(s) > len(uzun):\n        uzun = s\nprint(uzun)',
+    files: { 'main.py': 'gap = input("Gap yozing: ")\nsozlar = gap.split()\n\n# shu yerdan davom et\n' },
+    cases: [{ inputs: ['men maktabga boraman'], expect: '3\nmaktabga' }, { inputs: ['bugun havo juda yaxshi'], expect: '4\nyaxshi' }] },
+  { id: 'q5', mode: 'B', group: 'Python loyihalar', title: 'Do\'kon cheki', open: 'main.py',
+    task: "narxlar ro'yxatida xaridlar narxi bor.\n1-qatorda umumiy summani chiqar (sikl yoki sum bilan hisobla)\n2-qatorda to'lanadigan summani chiqar: agar jami 40000 dan oshsa, 10% chegirma qilinadi",
+    hint: 'jami = 0\nfor n in narxlar:\n    jami = jami + n\nprint(jami)\nif jami > 40000:\n    jami = jami - jami // 10\nprint(jami)',
+    files: { 'main.py': 'narxlar = [12000, 8500, 23000, 4500]\n\n# shu yerdan davom et\n' },
+    code: function (c) { return /\b(for|while)\b|\bsum\s*\(/.test(c) ? true : "Summani o'zing yozma — sikl yoki sum(narxlar) bilan hisobla."; },
+    cases: [{ expect: function (o) {
+      var l = o.split('\n');
+      if (l[0] !== '48000') return "1-qatorda umumiy summa 48000 chiqishi kerak. Seniki: " + (l[0] || "(bo'sh)");
+      if (l.length < 2 || parseFloat(l[1]) !== 43200) return "2-qatorda chegirmadan keyingi summa 43200 chiqishi kerak (48000 ning 10% i — 4800). Seniki: " + (l[1] || "(bo'sh)");
+      return true;
+    } }] }
+];
+
+// Qadamma-qadam tushuntirishlar: har bir qadam — [izoh, shu qadamda yoziladigan kod].
+// O'quvchi «Qadamma-qadam» ni bossa, bittalab ochiladi.
+var STEPS = {
+  h1: [["Sarlavha <h1> tegi bilan yoziladi. Teg ochiladi, ichiga matn yoziladi va / bilan yopiladi.", '<h1>Ali</h1>'],
+    ["Oddiy matn <p> (paragraf) tegi ichiga yoziladi. Uni <h1> dan keyingi qatorga yoz.", '<p>Men dasturlashni o\'rganyapman.</p>'],
+    ["Ikkalasi ham <body> va </body> orasida turishi kerak — sahifada ko'rinadigan hamma narsa shu yerda bo'ladi.", '<body>\n  <h1>Ali</h1>\n  <p>Men dasturlashni o\'rganyapman.</p>\n</body>']],
+  h2: [["Ro'yxat <ul> tegi bilan boshlanadi. Bu — ro'yxatning «qutisi».", '<ul>\n\n</ul>'],
+    ["Har bir band alohida <li> ichida yoziladi. 3 ta band qo'sh.", '<ul>\n  <li>Osh</li>\n  <li>Somsa</li>\n  <li>Lag\'mon</li>\n</ul>'],
+    ["Havola <a> tegi bilan yasaladi. Qayerga olib borishi href atributida yoziladi, ko'rinadigan matn esa teg ichida.", '<a href="https://example.com">Saytga o\'tish</a>']],
+  h3: [["Rasm <img> tegi bilan qo'yiladi. U yopilmaydi. src — rasm manzili, alt — rasm ochilmasa chiqadigan izoh.", '<img src="https://picsum.photos/200" alt="Tasodifiy rasm">'],
+    ["Yozish maydoni — <input>. placeholder — ichida xira ko'rinadigan yo'riqnoma.", '<input placeholder="Isming">'],
+    ["Tugma — <button>. Ustidagi yozuv teg ichiga yoziladi.", '<button>Yuborish</button>']],
+  h4: [["Jadval <table> bilan boshlanadi. Har bir qator — <tr>.", '<table>\n  <tr>\n  </tr>\n</table>'],
+    ["Birinchi qator sarlavhalar uchun: har bir ustun nomi <th> ichida.", '<tr>\n  <th>Ism</th>\n  <th>Yosh</th>\n</tr>'],
+    ["Keyingi qatorlar — ma'lumot. Har bir katak <td> ichida. Kataklar soni sarlavhalar soniga teng bo'lsin.", '<tr>\n  <td>Ali</td>\n  <td>15</td>\n</tr>'],
+    ["Hammasi birga shunday ko'rinadi.", '<table>\n  <tr>\n    <th>Ism</th>\n    <th>Yosh</th>\n  </tr>\n  <tr>\n    <td>Ali</td>\n    <td>15</td>\n  </tr>\n</table>']],
+  h5: [["Forma <form> tegi ichida yig'iladi — bu ma'lumot kiritiladigan maydonlar to'plami.", '<form>\n\n</form>'],
+    ["Login uchun oddiy matn maydoni: type=\"text\".", '<input type="text" placeholder="Login">'],
+    ["Parol uchun type=\"password\" — yozilgan harflar nuqta bo'lib ko'rinadi.", '<input type="password" placeholder="Parol">'],
+    ["Oxirida tugma. Hammasi <form> ichida turishi kerak.", '<form>\n  <input type="text" placeholder="Login">\n  <input type="password" placeholder="Parol">\n  <button>Kirish</button>\n</form>']],
+  h6: [["<header> — sahifaning tepa qismi. Ichidagi <nav> — menyu, unda havolalar turadi.", '<header>\n  <nav>\n    <a href="#">Bosh sahifa</a>\n    <a href="#">Biz haqimizda</a>\n  </nav>\n</header>'],
+    ["<main> — sahifaning asosiy mazmuni. Unga sarlavha qo'y.", '<main>\n  <h1>Xush kelibsiz</h1>\n</main>'],
+    ["<footer> — sahifaning pastki qismi (mualliflik, yil, aloqa).", '<footer>\n  <p>CodeLab 2026</p>\n</footer>'],
+    ["Bu teglar ko'rinishni o'zgartirmaydi, lekin sahifaning qaysi qismi nima ekanini bildiradi. Uchalasini ketma-ket yoz.", '']],
+  c1: [["CSS qoidasi shunday tuziladi: kimga { nima: qanday; }. h1 ga rang berish uchun style.css fayliga yoz.", 'h1 {\n  color: red;\n}'],
+    ["Sahifa foni body ga beriladi. background — fon rangi.", 'body {\n  background: lightyellow;\n}'],
+    ["Har bir xossa ; bilan tugaydi, qoida esa { } ichida bo'ladi. Shularni unutsang, CSS ishlamaydi.", '']],
+  c2: [["Tugmani tanlaymiz va ichki bo'sh joy beramiz. padding: tepa-past  o'ng-chap.", 'button {\n  padding: 12px 20px;\n}'],
+    ["border-radius burchaklarni yumaloqlaydi.", 'button {\n  padding: 12px 20px;\n  border-radius: 10px;\n}'],
+    ["Yozuv rangi — color, fon rangi — background. border: 0 esa standart chegarani olib tashlaydi.", 'button {\n  padding: 12px 20px;\n  border-radius: 10px;\n  color: white;\n  background: green;\n  border: 0;\n}']],
+  c3: [["Klass bo'yicha tanlash uchun nom oldiga nuqta qo'yiladi: .quti — class=\"quti\" bo'lgan elementlar.", '.quti {\n\n}'],
+    ["border uch qismdan iborat: qalinligi, turi, rangi.", '.quti {\n  border: 2px solid blue;\n}'],
+    ["text-align matnni o'rtaga qo'yadi, padding ichki bo'sh joy beradi.", '.quti {\n  border: 2px solid blue;\n  text-align: center;\n  padding: 16px;\n}']],
+  c4: [["Flexbox ota elementga yoziladi — bu yerda .qator. display: flex bolalarini yonma-yon qo'yadi.", '.qator {\n  display: flex;\n}'],
+    ["gap — bolalar orasidagi masofa.", '.qator {\n  display: flex;\n  gap: 12px;\n}'],
+    ["justify-content bolalarni gorizontal joylaydi: center — o'rtaga.", '.qator {\n  display: flex;\n  gap: 12px;\n  justify-content: center;\n}']],
+  c5: [["Avval ichki bo'sh joy va yumaloq burchak.", '.karta {\n  padding: 20px;\n  border-radius: 16px;\n}'],
+    ["box-shadow — soya. To'rt qiymat: o'ngga siljish, pastga siljish, xiralik, rang.", 'box-shadow: 0 4px 12px gray;'],
+    ["Hammasi birga. Oq fon soyani yaxshiroq ko'rsatadi.", '.karta {\n  padding: 20px;\n  border-radius: 16px;\n  box-shadow: 0 4px 12px gray;\n  background: white;\n}']],
+  c6: [["transition o'zgarish qancha vaqtda bo'lishini aytadi. U oddiy holatga (.btn) yoziladi.", '.btn {\n  padding: 12px 20px;\n  transition: 0.3s;\n}'],
+    [":hover — sichqoncha (yoki barmoq) element ustida turgan holat. Shu holat uchun alohida qoida yoziladi.", '.btn:hover {\n  background: orange;\n}'],
+    ["Ikkalasi birga ishlaydi: rang birdan emas, 0.3 soniyada silliq o'zgaradi.", '']],
+  j1: [["Avval tugmani topamiz. getElementById elementni id si bo'yicha topadi.", 'document.getElementById("btn")'],
+    ["Unga onclick beramiz — tugma bosilganda ishlaydigan funksiya.", 'document.getElementById("btn").onclick = function () {\n\n};'],
+    ["Funksiya ichida matnni topib, innerText ini o'zgartiramiz.", 'document.getElementById("btn").onclick = function () {\n  document.getElementById("matn").innerText = "Salom";\n};']],
+  j2: [["Sonni eslab qolish uchun o'zgaruvchi kerak. U funksiyadan tashqarida turadi, aks holda har bosishda 0 ga qaytadi.", 'var son = 0;'],
+    ["Tugma bosilganda sonni 1 taga oshiramiz.", 'document.getElementById("plus").onclick = function () {\n  son = son + 1;\n};'],
+    ["Va yangi qiymatni sahifaga yozamiz.", 'var son = 0;\ndocument.getElementById("plus").onclick = function () {\n  son = son + 1;\n  document.getElementById("son").innerText = son;\n};']],
+  j3: [["Tugmaga onclick beramiz.", 'document.getElementById("btn").onclick = function () {\n\n};'],
+    ["Inputga yozilgan matn .value da turadi. Uni funksiya ICHIDA o'qish kerak — tugma bosilgan paytdagi qiymat kerak.", 'var ism = document.getElementById("ism").value;'],
+    ["Matnlarni + bilan ulaymiz va natijaga yozamiz.", 'document.getElementById("btn").onclick = function () {\n  var ism = document.getElementById("ism").value;\n  document.getElementById("natija").innerText = "Salom, " + ism + "!";\n};']],
+  j4: [["Tugmaga onclick beramiz.", 'document.getElementById("btn").onclick = function () {\n\n};'],
+    ["JS orqali CSS ni o'zgartirish: element.style.xossa = \"qiymat\". Sahifaning o'zi — document.body.", 'document.body.style.background = "yellow";'],
+    ["Hammasi birga.", 'document.getElementById("btn").onclick = function () {\n  document.body.style.background = "yellow";\n};']],
+  j5: [["Matnni bir marta topib, o'zgaruvchiga saqlab qo'yamiz.", 'var sir = document.getElementById("sir");'],
+    ["Yashirish: display = \"none\". Ko'rsatish: display = \"block\". Qaysi birini qilishni if bilan hal qilamiz.", 'if (sir.style.display === "none") {\n  sir.style.display = "block";\n} else {\n  sir.style.display = "none";\n}'],
+    ["Shu tekshiruvni tugmaning onclick funksiyasi ichiga qo'yamiz.", 'var sir = document.getElementById("sir");\n\ndocument.getElementById("btn").onclick = function () {\n  if (sir.style.display === "none") {\n    sir.style.display = "block";\n  } else {\n    sir.style.display = "none";\n  }\n};']],
+  j6: [["Tugma bosilganda yangi <li> yaratamiz. createElement element yasaydi, lekin hali sahifaga qo'ymaydi.", 'var li = document.createElement("li");'],
+    ["Unga inputdagi matnni yozamiz.", 'var inp = document.getElementById("ish");\nli.innerText = inp.value;'],
+    ["appendChild elementni ro'yxat oxiriga qo'shadi. Oxirida inputni tozalaymiz.", 'document.getElementById("royxat").appendChild(li);\ninp.value = "";'],
+    ["Hammasi onclick funksiyasi ichida.", 'document.getElementById("qosh").onclick = function () {\n  var inp = document.getElementById("ish");\n  var li = document.createElement("li");\n  li.innerText = inp.value;\n  document.getElementById("royxat").appendChild(li);\n  inp.value = "";\n};']],
+  j7: [["for sikli massivni boshidan oxirigacha aylanadi. i — navbatdagi element raqami (0 dan boshlanadi).", 'for (var i = 0; i < mevalar.length; i++) {\n\n}'],
+    ["Sikl ichida har bir meva uchun <li> yaratamiz. mevalar[i] — navbatdagi meva.", 'var li = document.createElement("li");\nli.innerText = mevalar[i];'],
+    ["Va uni ro'yxatga qo'shamiz.", 'for (var i = 0; i < mevalar.length; i++) {\n  var li = document.createElement("li");\n  li.innerText = mevalar[i];\n  document.getElementById("royxat").appendChild(li);\n}']],
+  x1: [["1-fayl: index.html. <body> ichiga tugma va son turadigan <span> qo'y. id lar aynan like va son bo'lsin.", '<button id="like">❤ Yoqdi</button>\n<span id="son">0</span>'],
+    ["2-fayl: style.css. Tugmani bezaymiz. cursor: pointer — ustiga borganda «qo'l» belgisi chiqadi.", '#like {\n  padding: 12px 20px;\n  border-radius: 12px;\n  cursor: pointer;\n}'],
+    ["Yana style.css: bosilgandan keyingi ko'rinish uchun alohida klass. Hozircha u hech kimga berilmagan.", '.bosildi {\n  color: red;\n}'],
+    ["3-fayl: script.js. Sonni saqlaymiz va har bosishda oshirib, sahifaga yozamiz.", 'var son = 0;\ndocument.getElementById("like").onclick = function () {\n  son = son + 1;\n  document.getElementById("son").innerText = son;\n};'],
+    ["Oxirgi qadam: funksiya ichida tugmaga bosildi klassini beramiz. this — bosilgan tugmaning o'zi. Shunda CSS dagi .bosildi ishga tushadi.", 'this.classList.add("bosildi");']],
+  x2: [["1-fayl: index.html. Sarlavha va tugma.", '<h1>Tungi rejim</h1>\n<button id="rejim">🌙 Almashtirish</button>'],
+    ["2-fayl: style.css. body da tun klassi bo'lgandagi ko'rinishni yozamiz. Klass hali yo'q — shuning uchun hozir hech narsa o'zgarmaydi.", 'body.tun {\n  background: black;\n  color: white;\n}'],
+    ["3-fayl: script.js. classList.toggle klass bo'lmasa qo'shadi, bo'lsa olib tashlaydi — bitta buyruq ikkala ishni qiladi.", 'document.getElementById("rejim").onclick = function () {\n  document.body.classList.toggle("tun");\n};'],
+    ["G'oya: JS ko'rinishni o'zi chizmaydi, faqat klassni almashtiradi. Qolganini CSS qiladi. Haqiqiy saytlarda ham shunday qilinadi.", '']],
+  x3: [["1-fayl: index.html. Ikki input, tugma va natija uchun joy.", '<input id="a" type="number">\n<input id="b" type="number">\n<button id="hisobla">Qo\'shish</button>\n<p id="natija"></p>'],
+    ["2-fayl: style.css. Tugmani bezaymiz.", '#hisobla {\n  padding: 12px 20px;\n  color: white;\n  background: green;\n  border: 0;\n  border-radius: 10px;\n}'],
+    ["3-fayl: script.js. Input qiymati har doim MATN bo'ladi: \"7\" + \"5\" = \"75\". Shuning uchun Number() bilan songa aylantiramiz.", 'var a = Number(document.getElementById("a").value);\nvar b = Number(document.getElementById("b").value);'],
+    ["Yig'indini natijaga yozamiz. Hammasi onclick ichida.", 'document.getElementById("hisobla").onclick = function () {\n  var a = Number(document.getElementById("a").value);\n  var b = Number(document.getElementById("b").value);\n  document.getElementById("natija").innerText = a + b;\n};']],
+  x4: [["1-fayl: index.html. Parol maydoni, tugma va xabar uchun joy.", '<input id="parol" type="password" placeholder="Parol">\n<button id="tekshir">Tekshirish</button>\n<p id="xabar"></p>'],
+    ["2-fayl: style.css. Ikki xil holat uchun ikki klass.", '.xato {\n  color: red;\n}\n.togri {\n  color: green;\n}'],
+    ["3-fayl: script.js. Tugma bosilganda parolni o'qiymiz. Matn uzunligi — .length.", 'document.getElementById("tekshir").onclick = function () {\n  var parol = document.getElementById("parol").value;\n  var xabar = document.getElementById("xabar");\n\n};'],
+    ["if bilan uzunlikni tekshiramiz. className elementning klassini almashtiradi — shunda rang CSS dan keladi.", 'if (parol.length < 6) {\n  xabar.innerText = "Qisqa";\n  xabar.className = "xato";\n} else {\n  xabar.innerText = "Yaxshi";\n  xabar.className = "togri";\n}']],
+  p1: [["print() — ekranga chiqarish buyrug'i. Matn qo'shtirnoq ichida yoziladi.", 'print("Salom, Dunyo!")'],
+    ["Har bir print() yangi qatordan chiqaradi. Ikkinchi qator uchun yana bitta yoz.", 'print("Salom, Dunyo!")\nprint("Ali")']],
+  p2: [["O'zgaruvchi — qiymat saqlanadigan nom. a va b tayyor. Yangi o'zgaruvchi yaratamiz: chap tomonda nom, o'ngda qiymat.", 'yigindi = a + b'],
+    ["O'zgaruvchini chiqarishda qo'shtirnoq qo'yilmaydi — aks holda so'zning o'zi chiqadi.", 'print(yigindi)']],
+  p3: [["input() foydalanuvchidan matn so'raydi. Javobni o'zgaruvchiga saqlaymiz.", 'ism = input("Isming: ")'],
+    ["Matnlar + bilan ulanadi. Vergul, bo'sh joy va undov belgisi aynan shunday turishi kerak.", 'print("Salom, " + ism + "!")']],
+  p4: [["% — bo'lgandagi qoldiq. Juft sonni 2 ga bo'lsak qoldiq 0 bo'ladi. Solishtirish == bilan yoziladi (bitta = emas).", 'son % 2 == 0'],
+    ["if shart bajarilsa ichidagi kodni ishlatadi. Oxirida : qo'yiladi, ichidagi qator 4 ta bo'sh joy bilan suriladi.", 'if son % 2 == 0:\n    print("Juft")'],
+    ["else — shart bajarilmagan holat uchun.", 'if son % 2 == 0:\n    print("Juft")\nelse:\n    print("Toq")']],
+  p5: [["range(1, 11) — 1 dan 10 gacha sonlar (oxirgi son kirmaydi, shuning uchun 11).", 'range(1, 11)'],
+    ["for sikli shu sonlarni birma-bir i ga beradi va ichidagi kodni har biri uchun takrorlaydi.", 'for i in range(1, 11):\n    print(i)']],
+  p6: [["Yig'indini saqlash uchun o'zgaruvchi kerak — u 0 dan boshlanadi (bu tayyor).", 'jami = 0'],
+    ["Sikl har bir sonni jami ga qo'shib boradi.", 'for i in range(1, 101):\n    jami = jami + i'],
+    ["Natijani sikl tugagandan KEYIN chiqaramiz — print surilmagan bo'lsin, aks holda 100 marta chiqadi.", 'jami = 0\nfor i in range(1, 101):\n    jami = jami + i\nprint(jami)']],
+  p7: [["for ro'yxat ustida ham ishlaydi: m ga navbat bilan har bir meva tushadi.", 'for m in mevalar:\n    print(m)'],
+    ["len() ro'yxatda nechta element borligini aytadi. Bu qator sikldan tashqarida (surilmagan).", 'print(len(mevalar))']],
+  p8: [["Funksiya def bilan yaratiladi: nomi, qavs ichida qabul qiladigan qiymat, oxirida :", 'def kvadrat(n):'],
+    ["return — funksiya qaytaradigan natija. U 4 ta bo'sh joy bilan surilgan bo'lishi kerak.", 'def kvadrat(n):\n    return n * n'],
+    ["Funksiya uni chaqiradigan qatorlardan OLDIN yozilishi kerak — shuning uchun fayl boshiga qo'y.", '']],
+  p9: [["while — shart to'g'ri bo'lib turguncha takrorlaydi.", 'while son > 0:\n    print(son)'],
+    ["Sonni har aylanishda kamaytirish SHART — aks holda shart hech qachon tugamaydi (cheksiz sikl).", 'while son > 0:\n    print(son)\n    son = son - 1'],
+    ["Sikl tugagach, surilmagan qatorda oxirgi xabar.", 'while son > 0:\n    print(son)\n    son = son - 1\nprint("Start!")']],
+  p10: [["Matnning o'z buyruqlari bor. .upper() hamma harfni kattaga aylantiradi.", 'print(ism.upper())'],
+    ["len() matnda nechta belgi borligini sanaydi.", 'print(len(ism))']],
+  p11: [["Lug'at — kalit va qiymat juftliklari. Yangi juftlik shunday qo'shiladi.", 'talaba["shahar"] = "Toshkent"'],
+    ["Qiymat kalit orqali olinadi.", 'print(talaba["ism"])\nprint(talaba["shahar"])'],
+    ["len() lug'atda nechta kalit borligini aytadi.", 'print(len(talaba))']],
+  p12: [["a eng katta bo'lishi uchun u b dan ham, c dan ham kichik bo'lmasligi kerak. Ikki shart and bilan ulanadi.", 'if a >= b and a >= c:\n    print(a)'],
+    ["a eng katta bo'lmasa, b va c dan kattasi javob. elif — «aks holda, agar».", 'elif b >= c:\n    print(b)'],
+    ["Ikkalasi ham bo'lmasa — javob c.", 'if a >= b and a >= c:\n    print(a)\nelif b >= c:\n    print(b)\nelse:\n    print(c)']],
+  p13: [["Bo'sh ro'yxat [] bilan yaratiladi.", 'juftlar = []'],
+    ["1 dan 20 gacha aylanamiz va faqat juftlarini tanlaymiz.", 'for i in range(1, 21):\n    if i % 2 == 0:'],
+    [".append() ro'yxat oxiriga element qo'shadi. U if ichida — ikki marta surilgan (8 ta bo'sh joy).", 'juftlar = []\nfor i in range(1, 21):\n    if i % 2 == 0:\n        juftlar.append(i)\nprint(juftlar)']],
+  p14: [["Funksiya ism degan qiymat oladi.", 'def salom(ism):'],
+    ["Matnni yig'ib, return bilan qaytaramiz. print emas — chunki pastdagi kod natijani o'zi chiqaradi.", 'def salom(ism):\n    return "Salom, " + ism + "!"']],
+  q1: [["amal — matn, shuning uchun qo'shtirnoq bilan solishtiramiz.", 'if amal == "+":\n    print(a + b)'],
+    ["Har bir amal uchun alohida elif.", 'elif amal == "-":\n    print(a - b)\nelif amal == "*":\n    print(a * b)'],
+    ["Bo'lish ham shunday. Python da / har doim kasr son beradi: 8 / 2 = 4.0 — bu to'g'ri.", 'if amal == "+":\n    print(a + b)\nelif amal == "-":\n    print(a - b)\nelif amal == "*":\n    print(a * b)\nelif amal == "/":\n    print(a / b)']],
+  q2: [["Eng yuqori chegaradan boshlaymiz.", 'if ball >= 86:\n    print(5)'],
+    ["elif faqat oldingi shart bajarilmaganda tekshiriladi. Shuning uchun bu yerda «85 dan kichik» deb yozish shart emas.", 'elif ball >= 71:\n    print(4)\nelif ball >= 56:\n    print(3)'],
+    ["Qolgan hamma holat — else.", 'if ball >= 86:\n    print(5)\nelif ball >= 71:\n    print(4)\nelif ball >= 56:\n    print(3)\nelse:\n    print(2)']],
+  q3: [["1 dan 15 gacha sikl.", 'for i in range(1, 16):'],
+    ["Eng muhim joy — tartib. Avval ikkalasiga bo'linishini tekshiramiz (15 ga bo'linsa). Aks holda 15 uchun faqat Fizz chiqib qoladi.", '    if i % 15 == 0:\n        print("FizzBuzz")'],
+    ["Keyin 3 va 5 alohida, oxirida sonning o'zi.", 'for i in range(1, 16):\n    if i % 15 == 0:\n        print("FizzBuzz")\n    elif i % 3 == 0:\n        print("Fizz")\n    elif i % 5 == 0:\n        print("Buzz")\n    else:\n        print(i)']],
+  q4: [["sozlar — ro'yxat. Nechta so'z borligini len() aytadi.", 'print(len(sozlar))'],
+    ["Eng uzunini topish uchun «hozircha eng uzun» degan o'zgaruvchi ochamiz — boshida bo'sh matn.", 'uzun = ""'],
+    ["Har bir so'zni u bilan solishtiramiz: uzunroq bo'lsa, o'rniga qo'yamiz.", 'for s in sozlar:\n    if len(s) > len(uzun):\n        uzun = s'],
+    ["Sikl tugagach natijani chiqaramiz.", 'print(len(sozlar))\nuzun = ""\nfor s in sozlar:\n    if len(s) > len(uzun):\n        uzun = s\nprint(uzun)']],
+  q5: [["Narxlarni sikl bilan qo'shib chiqamiz.", 'jami = 0\nfor n in narxlar:\n    jami = jami + n\nprint(jami)'],
+    ["10% — sonning o'ndan biri. // butun bo'lish (kasrsiz).", 'jami // 10'],
+    ["Chegirma faqat 40000 dan oshganda qilinadi. Oxirgi print if dan tashqarida — u har doim chiqadi.", 'if jami > 40000:\n    jami = jami - jami // 10\nprint(jami)']]
+};
+var DONE_KEY = 'codelab_done';
+function readDone() { try { var d = JSON.parse(localStorage.getItem(DONE_KEY) || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } }
+function markDone(id) { var d = readDone(); d[id] = 1; try { localStorage.setItem(DONE_KEY, JSON.stringify(d)); } catch (e) {} }
+function lessonIndex(id) { for (var i = 0; i < LESSONS.length; i++) if (LESSONS[i].id === id) return i; return -1; }
+function curLesson() { var i = lessonIndex(S.lesson); return i === -1 ? null : LESSONS[i]; }
+
+$('lessonsBtn').onclick = function () {
+  var done = readDone(), n = LESSONS.filter(function (l) { return done[l.id]; }).length;
+  var body = openModal('📘 Darslar — ' + n + ' / ' + LESSONS.length + ' bajarildi');
+  addItem(body, '📤 Natijamni ustozga yuborish', null, '', function () {
+    var lines = LESSONS.map(function (l, i) { return (done[l.id] ? '✅ ' : '▫️ ') + (i + 1) + '. ' + l.group + ': ' + l.title; });
+    shareText('CodeLab natijam', 'CodeLab natijam: ' + n + ' / ' + LESSONS.length + ' dars bajarildi\n\n' + lines.join('\n'));
+  });
+  var grp = null;
+  LESSONS.forEach(function (l, i) {
+    if (l.group !== grp) { grp = l.group; addGroup(body, grp); }
+    addItem(body, (done[l.id] ? '✅ ' : '▫️ ') + (i + 1) + '. ' + l.title, null, done[l.id] ? 'done' : '', function () { startLesson(l.id, true); });
+  });
+};
+function startLesson(id, ask) {
+  var l = LESSONS[lessonIndex(id)];
+  if (!l) return;
+  var go = function () {
+    closeModal();
+    $('lessonRes').textContent = '';
+    replaceWork(l.mode, l.files, l.open, l.id);
+    setStatus('📘 Dars: ' + l.title);
+  };
+  if (ask && !S.lesson) {
+    uiConfirm("Dars ochilsa hozirgi " + (l.mode === 'F' ? 'Frontend' : 'Backend') + " kodi o'rniga dars kodi qo'yiladi. Kerakli kodni avval «Saqlash» bilan saqlab qo'y.\n\nDavom etamizmi?", 'Darsni ochish').then(function (ok) { if (ok) go(); });
+  } else go();
+}
+function renderLesson() {
+  var l = curLesson(), card = $('lessonCard');
+  if (!l || l.mode !== S.mode) { card.style.display = 'none'; return; }
+  var i = lessonIndex(l.id), done = readDone()[l.id];
+  card.style.display = 'block';
+  $('lessonTitle').textContent = (done ? '✅ ' : '📘 ') + (i + 1) + '-dars (' + l.group + '): ' + l.title;
+  $('lessonTask').textContent = l.task;
+  var box = $('lessonBtns'); box.innerHTML = '';
+  box.appendChild(mkBtn('✅ Tekshirish', 'go', checkLesson));
+  box.appendChild(mkBtn('🧭 Qadamma-qadam', 'step', function () { showStep(0); }));
+  box.appendChild(mkBtn("👀 Javobni ko'rish", '', function () { showRes("👀 To'liq javob:\n" + l.hint, '#fbbf24'); }));
+  box.appendChild(mkBtn('🔄 Boshidan', '', function () {
+    uiConfirm("Dars kodi boshlang'ich holatga qaytarilsinmi? Yozganlaring o'chadi.", 'Qaytarish').then(function (ok) { if (ok) startLesson(l.id, false); });
+  }));
+  if (i < LESSONS.length - 1) box.appendChild(mkBtn('Keyingi ▶', '', function () { startLesson(LESSONS[i + 1].id, false); }));
+  box.appendChild(mkBtn('✕ Darsni yopish', '', function () { S.lesson = null; renderLesson(); autoSave(); }));
+}
+function showRes(text, color) { var r = $('lessonRes'); r.textContent = text; r.style.color = color || '#fff'; }
+// Qiynalgan o'quvchi uchun: yechim bittalab, har bir qadam izohi va kodi bilan ko'rsatiladi.
+function showStep(i) {
+  var l = curLesson(), st = l && STEPS[l.id];
+  if (!st || !st.length) { if (l) showRes("👀 To'liq javob:\n" + l.hint, '#fbbf24'); return; }
+  i = Math.max(0, Math.min(st.length - 1, i));
+  var r = $('lessonRes');
+  r.textContent = ''; r.style.color = '#e2e8f0';
+  var head = document.createElement('div');
+  head.className = 'stepHead';
+  head.textContent = '🧭 ' + (i + 1) + '-qadam / ' + st.length;
+  var text = document.createElement('div');
+  text.className = 'stepText';
+  text.textContent = st[i][0];
+  r.appendChild(head); r.appendChild(text);
+  if (st[i][1]) {
+    var pre = document.createElement('pre');
+    pre.className = 'stepCode';
+    pre.textContent = st[i][1];
+    r.appendChild(pre);
+  }
+  var nav = document.createElement('div');
+  nav.className = 'stepNav';
+  if (i > 0) nav.appendChild(mkBtn('◀ Oldingi', '', function () { showStep(i - 1); }));
+  if (i < st.length - 1) nav.appendChild(mkBtn('Keyingi qadam ▶', 'go', function () { showStep(i + 1); }));
+  else nav.appendChild(mkBtn('✅ Endi tekshir', 'go', checkLesson));
+  r.appendChild(nav);
+}
+
+var checkToken = null, checkTimer = null;
+function finishCheck(ok, msg) {
+  clearTimeout(checkTimer); checkToken = null;
+  var l = curLesson();
+  if (!l) return;
+  if (ok) {
+    markDone(l.id);
+    renderLesson();
+    var last = lessonIndex(l.id) === LESSONS.length - 1;
+    showRes("🎉 To'g'ri! Barakalla!" + (last ? " Hamma darslarni tugatding!" : " «Keyingi ▶» ni bos."), '#4ade80');
+  } else {
+    showRes('❌ Hali emas:\n' + (typeof msg === 'string' && msg ? msg : "Vazifa sharti bajarilmagan.") + '\n\nTuzatib, yana «Tekshirish» ni bos.', '#fca5a5');
+  }
+}
+function checkLesson() {
+  var l = curLesson();
+  if (!l) return;
+  saveCur(); autoSaveNow();
+  showRes('⏳ Tekshirilmoqda…', '#cbd5e1');
+  if (l.mode === 'F') checkFront(l); else checkPy(l);
+}
+// Tekshiruvchi kod preview ichiga qo'shiladi va natijani shu sahifaga xabar qilib yuboradi.
+function checkFront(l) {
+  var saved = S.cur.F;
+  S.cur.F = 'index.html';
+  var r = buildDoc();
+  S.cur.F = saved;
+  if (!r) { finishCheck(false, "index.html topilmadi — «Boshidan» ni bos."); return; }
+  checkToken = String(Date.now()) + Math.random();
+  // Sahifa oxirida turadi: undan oldingi hamma kod ishlab bo'lgan. Rasm kabi tashqi fayllar yuklanishini kutmaydi.
+  var sc = '<script>setTimeout(function(){var r;try{r=(' + l.check.toString() + ')(document,window)}catch(e){r="Kodda xato: "+e.message}parent.postMessage({codelab:2,k:"' + checkToken + '",r:r},"*")},200)<\/script>';
+  var doc = r.doc, at = doc.toLowerCase().lastIndexOf('</body>');
+  doc = at === -1 ? doc + sc : doc.slice(0, at) + sc + doc.slice(at);
+  clearOut();
+  preview.srcdoc = doc;
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(function () {
+    if (checkToken) finishCheck(false, "Tekshirib bo'lmadi — kodda xato bo'lishi mumkin. Pastdagi Console ga qara.");
+  }, 5000);
+}
+function normOut(s) { return s.replace(/\r/g, '').split('\n').map(function (x) { return x.replace(/\s+$/, ''); }).join('\n').trim(); }
+function checkPy(l) {
+  var code = S.files.B[S.cur.B];
+  if (l.code) { var c = l.code(code); if (c !== true) { finishCheck(false, c); return; } }
+  var i = 0;
+  function next() {
+    if (i >= l.cases.length) { finishCheck(true); return; }
+    var cs = l.cases[i++], buf = '';
+    var given = cs.inputs && cs.inputs.length ? 'Kiritilgan qiymat: ' + cs.inputs.join(', ') + '\n' : '';
+    execPy(code, function (t, echo) { if (!echo) buf += t; }, cs.inputs || []).then(function (err) {
+      if (err) { finishCheck(false, given + 'Dasturda xato: ' + err + '\n💡 ' + pyHint(err)); return; }
+      var o = normOut(buf), res;
+      if (typeof cs.expect === 'function') res = cs.expect(o);
+      else res = o === normOut(cs.expect) ? true : given + 'Kutilgan natija:\n' + cs.expect + '\n\nSeniki:\n' + (o || '(hech narsa chiqmadi)');
+      if (res !== true) { finishCheck(false, res); return; }
+      next();
+    }, function () {
+      finishCheck(false, "Python yuklanmadi — tekshirish uchun internet kerak.");
+    });
+  }
+  next();
+}
+
+/* ================= Ishga tushirish ================= */
+delete S.hl;   // eski versiyadan qolgan sozlama — endi CFG ichida
+if (lessonIndex(S.lesson) === -1) S.lesson = null;
+setMode(S.mode); applyCfg(); listSaved();
+// Sayt sifatida ochilganda internetsiz ishlashi uchun fayllarni keshlaydi.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+}
+if (S.mode === 'F') runFront();
+</script></body></html>
