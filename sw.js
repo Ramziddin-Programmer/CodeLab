@@ -1,9 +1,10 @@
 // CodeLab — internetsiz ishlash uchun kesh.
 // Fayllarni yangilaganingda VERSION ni o'zgartir (v1 -> v2), shunda eski kesh tozalanadi.
-var VERSION = 'codelab-v1';
+var VERSION = 'codelab-v4';
 var FILES = [
   './',
   'index.html',
+  'kurs.js',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',
@@ -25,9 +26,10 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
-  // Sahifaning o'zi: avval internetdan (yangi versiya darhol ko'rinsin), bo'lmasa keshdan.
-  if (req.mode === 'navigate' || /\.html$|\/$/.test(new URL(req.url).pathname)) {
-    e.respondWith(fetch(req).then(function (res) {
+  // Sahifaning o'zi va ustozning darslari (kurs.js): avval internetdan (yangisi darhol ko'rinsin), bo'lmasa keshdan.
+  if (req.mode === 'navigate' || /\.html$|\/$|kurs\.js$/.test(new URL(req.url).pathname)) {
+    // no-cache: brauzer xotirasidagi eski nusxa emas, serverdagi eng yangisi olinadi.
+    e.respondWith(fetch(req.mode === 'navigate' ? req : new Request(req, { cache: 'no-cache' })).then(function (res) {
       var copy = res.clone();
       caches.open(VERSION).then(function (c) { c.put(req, copy); });
       return res;

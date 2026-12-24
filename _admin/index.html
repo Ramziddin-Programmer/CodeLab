@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeLab — Ustoz paneli</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:#334155;font-weight:700}
+button:hover{filter:brightness(1.15)}
+button.go{background:#16a34a;color:#fff}button.blue{background:#2563eb;color:#fff}button.red{background:#b91c1c;color:#fff}
+button.small{padding:5px 10px;font-size:13px}
+input,select,textarea{width:100%;background:#020617;border:1px solid #334155;border-radius:8px;padding:8px 10px}
+textarea{font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.5;resize:vertical;min-height:70px;tab-size:2}
+label{display:block;font-weight:700;margin:12px 0 4px;font-size:14px;color:#cbd5e1}
+label small,.hint{font-weight:400;color:#94a3b8;font-size:13px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:#020617;border-bottom:1px solid #1e293b}
+header h1{font-size:18px;margin:0 12px 0 0}
+#state{font-size:13px;color:#94a3b8}#state.dirty{color:#fbbf24}
+.sp{flex:1}
+main{display:grid;grid-template-columns:290px minmax(0,1fr) 420px;gap:14px;padding:14px;align-items:start}
+@media (max-width:1250px){main{grid-template-columns:260px minmax(0,1fr)}#phoneCol{grid-column:1/-1}}
+@media (max-width:760px){main{grid-template-columns:1fr}}
+.card{background:#1e293b;border-radius:14px;padding:14px}
+#side{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}
+#side h3{margin:14px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8}
+.li{display:block;width:100%;text-align:left;background:#0f172a;margin:3px 0;padding:7px 10px;border-radius:8px;font-weight:600;font-size:14px}
+.li.on{outline:2px solid #38bdf8}
+.li .tag{float:right;font-size:11px;padding:1px 6px;border-radius:6px;background:#334155;margin-left:4px}
+.li .tag.ed{background:#92400e}.li .tag.new{background:#166534}
+#find{margin-bottom:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1;min-width:120px}
+.rule{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin:8px 0}
+.rule .row>select{flex:0 0 190px}
+.rule .x{flex:0 0 auto;min-width:0}
+.ftabs{display:flex;gap:4px;margin-top:6px}.ftabs button{padding:6px 12px;font-size:13px;border-radius:8px 8px 0 0}.ftabs button.on{background:#2563eb;color:#fff}
+.note{background:#0b3b5c;border-left:4px solid #38bdf8;padding:8px 12px;border-radius:8px;margin:10px 0;font-size:14px;line-height:1.5}
+.warn{background:#4a2c0a;border-left-color:#f59e0b}
+#phoneWrap{width:390px;height:780px;margin:0 auto;border:10px solid #000;border-radius:36px;overflow:hidden;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#phone{width:100%;height:100%;border:0;display:block}
+#testRes{white-space:pre-wrap;margin-top:8px;font-size:14px}
+.ok{color:#4ade80}.bad{color:#f87171}
+dialog{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:14px;max-width:620px;line-height:1.6}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+code,kbd{background:#020617;padding:1px 6px;border-radius:5px;font-family:ui-monospace,Consolas,monospace}
+h2{margin:0 0 6px;font-size:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>👨‍🏫 CodeLab — Ustoz paneli</h1>
+  <span id="state">Yuklanmoqda…</span>
+  <span class="sp"></span>
+  <button class="blue" id="saveBtn" title="Ctrl+S">💾 Saqlash (kurs.js)</button>
+  <button id="pubBtn">🌍 Saytga chiqarish</button>
+  <button id="helpBtn">❓ Yordam</button>
+</header>
+<main>
+  <aside class="card" id="side">
+    <button class="li" id="cfgLink">⚙️ Sozlamalar va e'lon</button>
+    <button class="go" id="newF" style="width:100%;margin-top:8px">➕ Yangi dars (Frontend)</button>
+    <button class="go" id="newB" style="width:100%;margin-top:6px">➕ Yangi dars (Python)</button>
+    <h3>Mening darslarim</h3>
+    <div id="myList"></div>
+    <h3>Asl darslar (42 ta)</h3>
+    <input id="find" placeholder="🔎 Qidirish…">
+    <div id="baseList"></div>
+  </aside>
+  <section class="card" id="form"></section>
+  <section id="phoneCol">
+    <div class="row" style="margin-bottom:8px">
+      <button id="reloadPhone">↻ Telefonni yangilash</button>
+      <button id="clearPhone" title="Telefondagi sinov ma'lumotlarini tozalaydi">🧹 Sinov ma'lumotlarini tozalash</button>
+    </div>
+    <div id="phoneWrap"><iframe id="phone" title="O'quvchi ko'rinishi"></iframe></div>
+    <p class="hint" style="text-align:center">O'quvchi telefonida shunday ko'rinadi. Bu yerda saqlanmagan o'zgarishlar ham ko'rinadi.</p>
+  </section>
+</main>
+<dialog id="dlg"><div id="dlgBody"></div><p style="text-align:right;margin:12px 0 0"><button class="blue" id="dlgOk">Tushunarli</button></p></dialog>
+
+<script>document.write('<script src="../kurs.js?t=' + Date.now() + '"><' + '/script>');</script>
+<script>
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var WORK_KEY = 'codelab_admin_work', DRAFT_KEY = 'codelab_kurs_draft';
+var FILE_KURS = norm(window.KURS);
+var W = (function () {
+  try { var w = JSON.parse(localStorage.getItem(WORK_KEY) || 'null'); if (w) return norm(w); } catch (e) {}
+  return norm(JSON.parse(JSON.stringify(FILE_KURS)));
+})();
+var BUILTIN = [], FSET = null, sel = { kind: 'cfg' }, fileHandle = null;
+
+function norm(k) {
+  k = k && typeof k === 'object' ? k : {};
+  return { version: 1, config: Object.assign({ teacher: '', telegram: '', notice: '' }, k.config || {}), overrides: k.overrides || {}, lessons: Array.isArray(k.lessons) ? k.lessons : [] };
+}
+// kurs.js ga yechimlar yozilmaydi (u fayl hammaga ochiq) — ular faqat shu kompyuterda qoladi.
+function pub(w) { var c = JSON.parse(JSON.stringify(w)); c.lessons.forEach(function (l) { delete l.solution; }); return c; }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+function info(html) { $('dlgBody').innerHTML = html; $('dlg').showModal(); }
+$('dlgOk').onclick = function () { $('dlg').close(); };
+
+/* ---------- saqlash holati ---------- */
+function touch() {
+  localStorage.setItem(WORK_KEY, JSON.stringify(W));
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(pub(W)));
+  var d = !same(pub(W), FILE_KURS);
+  $('state').textContent = d ? "● Saqlanmagan o'zgarishlar bor — «💾 Saqlash» ni bos" : '✓ kurs.js bilan bir xil';
+  $('state').className = d ? 'dirty' : '';
+  drawSide();
+}
+function kursText() {
+  return "// CodeLab — ustozning qo'shimcha darslari va sozlamalari.\n// Bu faylni qo'lda o'zgartirish shart emas: uni admin sahifasi (_admin/) yozadi.\n" +
+    'window.KURS = ' + JSON.stringify(pub(W), null, 2) + ';\n';
+}
+async function save() {
+  var text = kursText();
+  if (window.showSaveFilePicker) {
+    try {
+      if (!fileHandle) {
+        info("<h2>💾 Birinchi marta saqlash</h2>Ochilgan oynada <b>CodeLab papkasidagi <code>kurs.js</code></b> faylini tanlab, «Saqlash» ni bos (ustiga yozishga rozi bo'l).<br>Keyingi safar shu fayl o'zi ishlatiladi.");
+        await new Promise(function (r) { $('dlg').addEventListener('close', r, { once: true }); });
+        fileHandle = await showSaveFilePicker({ suggestedName: 'kurs.js', types: [{ description: 'JavaScript', accept: { 'text/javascript': ['.js'] } }] });
+      }
+      var wr = await fileHandle.createWritable(); await wr.write(text); await wr.close();
+      FILE_KURS = pub(W); touch();
+      $('state').textContent = "✓ Saqlandi (" + fileHandle.name + "). Saytga chiqarish uchun «🌍 Saytga chiqarish».";
+      return;
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/javascript' })); a.download = 'kurs.js'; a.click();
+  info("<h2>⬇ kurs.js yuklab olindi</h2>Uni <b>CodeLab papkasiga</b> ko'chirib, eski <code>kurs.js</code> ning ustiga qo'y.");
+}
+$('saveBtn').onclick = save;
+document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); } });
+$('pubBtn').onclick = function () {
+  info("<h2>🌍 O'zgarishlarni saytga chiqarish</h2><ol><li>Avval <b>💾 Saqlash</b> ni bos.</li><li>CodeLab papkasidagi <code>_admin\\NASHR.bat</code> ni ikki marta bos — u <code>kurs.js</code> ni GitHub ga yuboradi.</li><li>1–2 daqiqadan keyin o'quvchilar saytni internet bilan ochganda yangi darslar o'zi paydo bo'ladi.</li></ol>" +
+    "<div class='note'>O'quvchilarning kodi va natijalari o'chmaydi — faqat darslar va e'lon yangilanadi.</div>");
+};
+$('helpBtn').onclick = function () {
+  info("<h2>❓ Ustoz paneli — qisqacha</h2><ul>" +
+    "<li><b>⚙️ Sozlamalar</b> — ismingiz, Telegram manzilingiz (o'quvchilar natijani shunga yuboradi) va e'lon.</li>" +
+    "<li><b>➕ Yangi dars</b> — vazifa, boshlang'ich kod va avtomatik tekshiruv. Yangi darslar asl 42 ta darsdan keyin keladi, eski raqamlar (videolardagi) o'zgarmaydi.</li>" +
+    "<li><b>Asl darslar</b> — sarlavha, vazifa matni, yordam va boshlang'ich kodini o'zgartirish mumkin. Ularning tekshiruvi o'zgarmaydi.</li>" +
+    "<li><b>🧪 Sinash</b> — o'ngdagi telefonda darsni o'quvchi kabi ochib ko'rasiz.</li>" +
+    "<li><b>💾 Saqlash</b>, keyin <b>🌍 Saytga chiqarish</b>.</li></ul>" +
+    "<div class='note'>Bu sahifa saytga chiqmaydi (<code>_admin</code> papkasi GitHub Pages da ko'rinmaydi) — faqat sizning kompyuteringizda ishlaydi.</div>");
+};
+
+/* ---------- telefon (o'quvchi ko'rinishi) ---------- */
+var phoneReady = null;
+function reloadPhone(then) {
+  touch();
+  phoneReady = then || null;
+  $('phone').src = '../index.html?draft=1&embed=1&t=' + Date.now();
+}
+$('phone').addEventListener('load', function () {
+  var w = $('phone').contentWindow;
+  if (w && w.BUILTIN && !BUILTIN.length) { BUILTIN = w.BUILTIN; FSET = w.fset; drawSide(); if (sel.kind !== 'cfg') drawForm(); }
+  if (phoneReady) { var f = phoneReady; phoneReady = null; setTimeout(function () { f(w); }, 300); }
+});
+$('reloadPhone').onclick = function () { reloadPhone(); };
+$('clearPhone').onclick = function () {
+  if (!confirm("Bu kompyuterdagi sinov uchun yozilgan kodlar va «bajarildi» belgilari o'chirilsinmi? (O'quvchilarniki o'chmaydi.)")) return;
+  ['codelab_auto', 'codelab_done', 'codelab_lessonwork', 'codelab'].forEach(function (k) { localStorage.removeItem(k); });
+  reloadPhone();
+};
+
+/* ---------- chap ro'yxat ---------- */
+function drawSide() {
+  var my = $('myList'); my.innerHTML = '';
+  if (!W.lessons.length) my.innerHTML = '<div class="hint">Hali yangi dars qo\'shmadingiz.</div>';
+  W.lessons.forEach(function (l, i) {
+    var b = document.createElement('button'); b.className = 'li' + (sel.kind === 'my' && sel.id === l.id ? ' on' : '');
+    b.innerHTML = (BUILTIN.length + i + 1 || '') + '. ' + (l.mode === 'B' ? '🐍 ' : '🌐 ') + esc(l.title || 'Nomsiz') + '<span class="tag new">yangi</span>';
+    b.onclick = function () { sel = { kind: 'my', id: l.id }; drawSide(); drawForm(); };
+    my.appendChild(b);
+  });
+  var q = $('find').value.trim().toLowerCase(), bl = $('baseList'); bl.innerHTML = '';
+  if (!BUILTIN.length) bl.innerHTML = '<div class="hint">Telefon yuklanmoqda…</div>';
+  BUILTIN.forEach(function (l) {
+    var o = W.overrides[l.id], t = (o && o.title) || l.title;
+    if (q && (l.n + '. ' + t + ' ' + l.group).toLowerCase().indexOf(q) === -1) return;
+    var b = document.createElement('button'); b.className = 'li' + (sel.kind === 'base' && sel.id === l.id ? ' on' : '');
+    b.innerHTML = l.n + '. ' + esc(t) + (o ? '<span class="tag ed">o\'zgartirilgan</span>' : '') + '<span class="tag">' + esc(l.group) + '</span>';
+    b.onclick = function () { sel = { kind: 'base', id: l.id }; drawSide(); drawForm(); };
+    bl.appendChild(b);
+  });
+  $('cfgLink').className = 'li' + (sel.kind === 'cfg' ? ' on' : '');
+}
+$('find').oninput = drawSide;
+$('cfgLink').onclick = function () { sel = { kind: 'cfg' }; drawSide(); drawForm(); };
+
+/* ---------- forma yordamchilari ---------- */
+function field(parent, label, value, onInput, opt) {
+  opt = opt || {};
+  var l = document.createElement('label'); l.innerHTML = label; parent.appendChild(l);
+  var el = document.createElement(opt.area ? 'textarea' : 'input');
+  if (opt.area) el.rows = opt.rows || 4;
+  if (opt.ph) el.placeholder = opt.ph;
+  el.value = value == null ? '' : value;
+  el.oninput = function () { onInput(el.value); touch(); };
+  if (opt.area) el.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') { e.preventDefault(); var s = el.selectionStart; el.setRangeText('  ', s, el.selectionEnd, 'end'); el.oninput(); }
+  });
+  parent.appendChild(el);
+  return el;
+}
+function btn(parent, text, cls, fn) { var b = document.createElement('button'); b.textContent = text; if (cls) b.className = cls; b.onclick = fn; parent.appendChild(b); return b; }
+function filesEditor(parent, files, onChange) {
+  var names = Object.keys(files), cur = names[0];
+  var tabs = document.createElement('div'); tabs.className = 'ftabs'; parent.appendChild(tabs);
+  var ta = document.createElement('textarea'); ta.rows = 12; parent.appendChild(ta);
+  function draw() {
+    tabs.innerHTML = '';
+    names.forEach(function (n) { btn(tabs, n, n === cur ? 'on' : '', function () { cur = n; draw(); }); });
+    ta.value = files[cur] || '';
+  }
+  ta.oninput = function () { files[cur] = ta.value; onChange(files); touch(); };
+  ta.addEventListener('keydown', function (e) { if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); ta.oninput(); } });
+  draw();
+}
+function defaultFiles(mode) {
+  if (mode === 'B') return { 'main.py': '# shu yerga yoz\n' };
+  return FSET ? JSON.parse(JSON.stringify(FSET('  <' + '!-- shu yerga yoz -->'))) : { 'index.html': '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title>Dars</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <' + '!-- shu yerga yoz -->\n  <script src="script.js"><' + '/script>\n</body>\n</html>', 'style.css': 'body {\n  font-family: sans-serif;\n  padding: 20px;\n}\n', 'script.js': '' };
+}
+
+/* ---------- tekshiruv qoidalari (Frontend) ---------- */
+var RULES = {
+  el:    { t: '🔎 Element bor', need: ['sel', 'min', 'text'], help: "Sahifada shu element bormi. Masalan: <code>h1</code>, <code>ul li</code> (kamida 3 ta), <code>#natija</code>, <code>.karta</code>" },
+  text:  { t: '🔤 Matn bor', need: ['sel', 'has'], help: "Element ichida shu so'z bormi (katta-kichik harf farqsiz). Masalan: <code>#natija</code> ichida <code>42</code>" },
+  attr:  { t: '🏷 Atribut bor', need: ['sel', 'attr', 'val'], help: "Masalan: <code>img</code> da <code>alt</code> to'ldirilgan. Qiymat bo'sh qolsa — shunchaki yozilgan bo'lsa yetadi." },
+  css:   { t: '🎨 CSS xususiyat', need: ['sel', 'prop', 'val'], help: "Masalan: <code>h1</code> uchun <code>color</code> = <code>red</code>. Qiymat bo'sh qolsa — xususiyat o'zgartirilgan bo'lsa yetadi." },
+  input: { t: '⌨️ Inputga yozish', need: ['sel', 'val'], help: "Tekshiruvdan oldin inputga qiymat yozadi (keyingi qoidalar uchun). Masalan: <code>#son</code> ga <code>5</code>" },
+  click: { t: '👆 Tugmani bosish', need: ['sel'], help: "Tugmani bosadi. Keyin «Matn bor» bilan natijani tekshiring." }
+};
+var RF = { sel: ['Selektor', 'h1, #natija, .karta, ul li'], min: ['Kamida nechta', '1'], has: ["Qaysi so'z/son", '42'], attr: ['Atribut', 'alt'], prop: ['CSS xususiyat', 'color'], val: ['Qiymat', ''] };
+function rulesEditor(parent, l) {
+  l.rules = l.rules || [];
+  var box = document.createElement('div'); parent.appendChild(box);
+  function draw() {
+    box.innerHTML = '';
+    if (!l.rules.length) box.innerHTML = '<div class="note warn">Hali tekshiruv yo\'q — har qanday kod «to\'g\'ri» deb qabul qilinadi. Pastdagi tugma bilan qoida qo\'shing.</div>';
+    l.rules.forEach(function (r, i) {
+      var d = document.createElement('div'); d.className = 'rule'; box.appendChild(d);
+      var row = document.createElement('div'); row.className = 'row'; d.appendChild(row);
+      var s = document.createElement('select');
+      Object.keys(RULES).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = (i + 1) + ') ' + RULES[k].t; s.appendChild(o); });
+      s.value = r.t; s.onchange = function () { r.t = s.value; touch(); draw(); };
+      row.appendChild(s);
+      RULES[r.t].need.forEach(function (f) {
+        if (f === 'text') {
+          var lb = document.createElement('label'); lb.style.cssText = 'margin:0;flex:0 0 auto;min-width:0;font-weight:400';
+          var cb = document.createElement('input'); cb.type = 'checkbox'; cb.style.width = 'auto'; cb.checked = !!r.text;
+          cb.onchange = function () { r.text = cb.checked; touch(); };
+          lb.appendChild(cb); lb.appendChild(document.createTextNode(" ichi bo'sh bo'lmasin")); row.appendChild(lb);
+          return;
+        }
+        var inp = document.createElement('input'); inp.placeholder = RF[f][0] + (RF[f][1] ? ' (' + RF[f][1] + ')' : ''); inp.title = RF[f][0];
+        inp.value = r[f] == null ? '' : r[f];
+        if (f === 'min') { inp.type = 'number'; inp.min = 1; inp.style.flex = '0 0 90px'; inp.style.minWidth = '0'; }
+        inp.oninput = function () { r[f] = f === 'min' ? (+inp.value || 1) : inp.value; touch(); };
+        if (f === 'sel') inp.onchange = function () { try { document.createDocumentFragment().querySelector(inp.value); inp.style.borderColor = ''; } catch (e) { inp.style.borderColor = '#f87171'; alert("Selektor noto'g'ri: " + inp.value); } };
+        row.appendChild(inp);
+      });
+      btn(row, '✕', 'small red x', function () { l.rules.splice(i, 1); touch(); draw(); });
+      var hp = document.createElement('div'); hp.className = 'hint'; hp.style.marginTop = '6px'; hp.innerHTML = RULES[r.t].help; d.appendChild(hp);
+      var m = document.createElement('input'); m.placeholder = "O'quvchiga xabar, agar bajarilmasa (ixtiyoriy — bo'sh qolsa o'zi yoziladi)"; m.value = r.msg || ''; m.style.marginTop = '6px';
+      m.oninput = function () { r.msg = m.value; touch(); }; d.appendChild(m);
+    });
+    var add = document.createElement('div'); add.className = 'row'; add.style.marginTop = '8px'; box.appendChild(add);
+    btn(add, '➕ Qoida qo\'shish', '', function () { l.rules.push({ t: 'el', sel: '', min: 1, text: true }); touch(); draw(); });
+  }
+  draw();
+}
+/* ---------- Python testlari ---------- */
+function casesEditor(parent, l) {
+  l.cases = l.cases || [];
+  var box = document.createElement('div'); parent.appendChild(box);
+  function draw() {
+    box.innerHTML = '';
+    if (!l.cases.length) box.innerHTML = '<div class="note warn">Hali test yo\'q. Kamida bitta qo\'shing: dastur qanday javob chiqarishi kerak.</div>';
+    l.cases.forEach(function (c, i) {
+      var d = document.createElement('div'); d.className = 'rule'; box.appendChild(d);
+      var row = document.createElement('div'); row.className = 'row'; d.appendChild(row);
+      var a = document.createElement('div'), b = document.createElement('div'); row.appendChild(a); row.appendChild(b);
+      field(a, (i + 1) + "-test: kiritiladigan qiymatlar <small>(har biri alohida qatorda — input() lar uchun)</small>", (c.inputs || []).join('\n'), function (v) { c.inputs = v === '' ? [] : v.split('\n'); }, { area: true, rows: 3 });
+      field(b, 'Kutilgan natija <small>(print chiqaradigan matn, aynan)</small>', c.expect, function (v) { c.expect = v; }, { area: true, rows: 3 });
+      btn(row, '✕', 'small red x', function () { l.cases.splice(i, 1); touch(); draw(); });
+    });
+    var add = document.createElement('div'); add.className = 'row'; add.style.marginTop = '8px'; box.appendChild(add);
+    btn(add, '➕ Test qo\'shish', '', function () { l.cases.push({ inputs: [], expect: '' }); touch(); draw(); });
+  }
+  draw();
+  field(parent, "Kodda albatta bo'lishi kerak <small>(vergul bilan, masalan: <code>for, def</code>) — natijani tayyor yozib qo'yishning oldini oladi</small>", (l.codeHas || []).join(', '),
+    function (v) { l.codeHas = v.split(',').map(function (x) { return x.trim(); }).filter(Boolean); });
+}
+
+/* ---------- sinash ---------- */
+function testIn(id, solution, file, out) {
+  out.className = ''; out.textContent = '⏳ Telefonda ochilmoqda…';
+  reloadPhone(function (w) {
+    try {
+      w.startLesson(id, true);
+      if (solution == null) { out.textContent = "📱 Dars telefonda ochildi — o'quvchi kabi yechib, «Tekshirish» ni bosib ko'ring."; return; }
+      w.S.files[w.S.mode][file] = solution; w.loadCur && w.loadCur();
+      w.checkLesson();
+      var t0 = Date.now();
+      (function wait() {
+        var r = w.document.getElementById('lessonRes').textContent;
+        if (/To'g'ri|Hali emas/.test(r) || Date.now() - t0 > 8000) {
+          var ok = /To'g'ri/.test(r);
+          out.className = ok ? 'ok' : 'bad';
+          out.textContent = ok ? "✅ Yechim tekshiruvdan o'tdi — tekshiruv to'g'ri ishlayapti." : '❌ Yechim o\'tmadi:\n' + r.replace(/\s*📤 Ustozga yuborish\s*$/, '');
+          return;
+        }
+        setTimeout(wait, 300);
+      })();
+    } catch (e) { out.className = 'bad'; out.textContent = 'Xato: ' + e.message; }
+  });
+}
+
+/* ---------- o'ng forma ---------- */
+function drawForm() {
+  var f = $('form'); f.innerHTML = '';
+  if (sel.kind === 'cfg') return drawCfg(f);
+  if (sel.kind === 'base') return drawBase(f);
+  return drawMy(f);
+}
+function drawCfg(f) {
+  f.innerHTML = '<h2>⚙️ Sozlamalar va e\'lon</h2><div class="hint">Bu ma\'lumotlar barcha o\'quvchilarga ko\'rinadi.</div>';
+  field(f, 'Ustozning ismi', W.config.teacher, function (v) { W.config.teacher = v; }, { ph: 'Masalan: Ramziddin aka' });
+  field(f, "Telegram manzilingiz <small>(@ siz yoki @ bilan) — o'quvchilar natijani shunga yuboradi</small>", W.config.telegram, function (v) { W.config.telegram = v.trim().replace(/^@/, '').replace(/^https?:\/\/t\.me\//, ''); }, { ph: 'username' });
+  field(f, "📢 E'lon <small>— o'quvchi saytni ochganda bir marta chiqadi. Matnni o'zgartirsangiz, yana bir marta chiqadi. Bo'sh qoldirsangiz chiqmaydi.</small>", W.config.notice, function (v) { W.config.notice = v; }, { area: true, rows: 5, ph: "Masalan: Ertaga 15:00 da dars bor. 25–28-darslarni yechib keling!" });
+  var r = document.createElement('div'); r.className = 'row'; r.style.marginTop = '12px'; f.appendChild(r);
+  btn(r, "📱 E'lonni telefonda ko'rish", '', function () { reloadPhone(function (w) { w.showNotice(true); }); });
+}
+function drawBase(f) {
+  var b = BUILTIN.filter(function (x) { return x.id === sel.id; })[0];
+  if (!b) { f.textContent = 'Topilmadi'; return; }
+  var o = W.overrides[b.id] || {};
+  var get = function (k) { return o[k] != null ? o[k] : b[k]; };
+  var setO = function (k, v) { o[k] = v; W.overrides[b.id] = o; if (same(o[k], b[k])) delete o[k]; if (!Object.keys(o).length) delete W.overrides[b.id]; };
+  f.innerHTML = '<h2>' + b.n + '-dars: ' + esc(b.title) + '</h2><div class="hint">' + esc(b.group) + (b.video ? ' · 🎬 ' + b.video + '-videoda tushuntirilgan' : '') + '</div>' +
+    '<div class="note">Asl dars: sarlavha, vazifa, yordam va boshlang\'ich kodni o\'zgartirishingiz mumkin. <b>Tekshiruv va dars raqami o\'zgarmaydi</b> (videolar shu raqamga tayanadi). Boshlang\'ich kodni o\'zgartirsangiz, tekshiruv hali ham o\'tishini «🧪 Sinash» bilan tekshiring.</div>';
+  field(f, 'Sarlavha', get('title'), function (v) { setO('title', v); });
+  field(f, 'Vazifa', get('task'), function (v) { setO('task', v); }, { area: true, rows: 5 });
+  field(f, "Yordam / javob <small>(«💡 Yordam» tugmasida chiqadi)</small>", get('hint'), function (v) { setO('hint', v); }, { area: true, rows: 5 });
+  var l = document.createElement('label'); l.textContent = "Boshlang'ich fayllar"; f.appendChild(l);
+  var files = JSON.parse(JSON.stringify(get('files')));
+  filesEditor(f, files, function (fs) { setO('files', fs); });
+  var r = document.createElement('div'); r.className = 'row'; r.style.marginTop = '14px'; f.appendChild(r);
+  var out = document.createElement('div'); out.id = 'testRes';
+  btn(r, '🧪 Telefonda sinash', 'blue', function () { testIn(b.id, null, null, out); });
+  btn(r, '↺ Asl holiga qaytarish', '', function () { if (confirm("Bu darsdagi o'zgarishlaringiz o'chirilsinmi?")) { delete W.overrides[b.id]; touch(); drawForm(); } });
+  f.appendChild(out);
+}
+function drawMy(f) {
+  var i = W.lessons.findIndex(function (x) { return x.id === sel.id; }), l = W.lessons[i];
+  if (!l) { sel = { kind: 'cfg' }; return drawForm(); }
+  var F = l.mode !== 'B', n = BUILTIN.length + i + 1;
+  f.innerHTML = '<h2>' + (F ? '🌐 ' : '🐍 ') + n + '-dars (yangi)</h2><div class="hint">' + (F ? 'Frontend (HTML, CSS, JS)' : 'Python') + ' · o\'quvchilarda «Darslar» ro\'yxatining oxirida chiqadi</div>';
+  field(f, "Guruh <small>(ro'yxatdagi bo'lim nomi)</small>", l.group, function (v) { l.group = v; }, { ph: F ? "Masalan: HTML qo'shimcha" : "Masalan: Python qo'shimcha" });
+  field(f, 'Sarlavha', l.title, function (v) { l.title = v; }, { ph: F ? 'Masalan: Jadvalda kataklarni birlashtirish' : "Masalan: Juft sonlar" });
+  field(f, "Vazifa <small>(o'quvchi nima qilishi kerak — aniq va qadamma-qadam)</small>", l.task, function (v) { l.task = v; }, { area: true, rows: 5, ph: F ? "1) <table> yarat\n2) Birinchi qatorda colspan=\"2\" bilan katak birlashtir" : "Son kiritiladi. Agar u juft bo'lsa «Juft», aks holda «Toq» deb chiqar." });
+  field(f, "Yordam / javob <small>(«💡 Yordam» tugmasida chiqadi)</small>", l.hint, function (v) { l.hint = v; }, { area: true, rows: 4 });
+  var lb = document.createElement('label'); lb.textContent = "Boshlang'ich fayllar (o'quvchi shundan boshlaydi)"; f.appendChild(lb);
+  if (!l.files) l.files = defaultFiles(l.mode);
+  filesEditor(f, l.files, function (fs) { l.files = fs; });
+  var h = document.createElement('label'); h.innerHTML = F ? "✅ Avtomatik tekshiruv <small>— «Tekshirish» bosilganda qoidalar tartib bilan tekshiriladi</small>" : "✅ Avtomatik tekshiruv <small>— dastur har bir test bilan ishga tushiriladi</small>"; f.appendChild(h);
+  if (F) rulesEditor(f, l); else casesEditor(f, l);
+  var mainFile = F ? 'index.html' : 'main.py';
+  field(f, "🤖 Yechim <small>(ixtiyoriy — to'liq <code>" + mainFile + "</code>. «Yechimni tekshirish» tekshiruvingiz to'g'ri ishlashini sinaydi. O'quvchiga ko'rinmaydi va kurs.js ga yozilmaydi — faqat shu kompyuterda saqlanadi.)</small>", l.solution, function (v) { l.solution = v; }, { area: true, rows: 6 });
+  var r = document.createElement('div'); r.className = 'row'; r.style.marginTop = '14px'; f.appendChild(r);
+  var out = document.createElement('div'); out.id = 'testRes';
+  btn(r, '🧪 Telefonda sinash', 'blue', function () { testIn(l.id, null, null, out); });
+  btn(r, '🤖 Yechimni tekshirish', 'go', function () {
+    if (!(l.solution || '').trim()) { out.className = 'bad'; out.textContent = "Avval «Yechim» maydoniga to'liq to'g'ri javobni yozing."; return; }
+    testIn(l.id, l.solution, mainFile, out);
+  });
+  var r2 = document.createElement('div'); r2.className = 'row'; r2.style.marginTop = '8px'; f.appendChild(r2);
+  btn(r2, '⬆ Yuqoriga', 'small', function () { if (i > 0) { W.lessons.splice(i - 1, 0, W.lessons.splice(i, 1)[0]); touch(); drawForm(); } });
+  btn(r2, '⬇ Pastga', 'small', function () { if (i < W.lessons.length - 1) { W.lessons.splice(i + 1, 0, W.lessons.splice(i, 1)[0]); touch(); drawForm(); } });
+  btn(r2, "🗑 Darsni o'chirish", 'small red', function () { if (confirm("«" + (l.title || 'Nomsiz') + "» darsi o'chirilsinmi?")) { W.lessons.splice(i, 1); sel = { kind: 'cfg' }; touch(); drawForm(); } });
+  f.appendChild(out);
+  var nt = document.createElement('div'); nt.className = 'note warn';
+  nt.innerHTML = "Darsni saytga chiqargandan keyin uni o'chirsangiz yoki joyini o'zgartirsangiz, undan keyingi yangi darslar raqami o'zgaradi. O'quvchilarning «bajarildi» belgilari saqlanib qoladi.";
+  f.appendChild(nt);
+}
+function newLesson(mode) {
+  var l = { id: 'k' + Date.now().toString(36), mode: mode, group: mode === 'B' ? "Python qo'shimcha" : "Frontend qo'shimcha", title: '', task: '', hint: '', files: defaultFiles(mode) };
+  if (mode === 'B') l.cases = [{ inputs: [], expect: '' }]; else l.rules = [{ t: 'el', sel: '', min: 1, text: true }];
+  W.lessons.push(l); sel = { kind: 'my', id: l.id }; touch(); drawForm();
+}
+$('newF').onclick = function () { newLesson('F'); };
+$('newB').onclick = function () { newLesson('B'); };
+
+/* ---------- boshlash ---------- */
+if (location.protocol === 'file:') {
+  document.body.innerHTML = '<div style="padding:30px;max-width:640px;margin:auto;line-height:1.6"><h2>⚠️ Bu sahifani to\'g\'ridan-to\'g\'ri ochib bo\'lmaydi</h2>CodeLab papkasidagi <code>_admin\\ADMIN.bat</code> faylini ikki marta bosing — u panelni to\'g\'ri ochadi.</div>';
+} else {
+  if (!same(pub(W), FILE_KURS)) setTimeout(function () { info("<h2>📝 Saqlanmagan ish topildi</h2>Oxirgi safar saqlanmay qolgan o'zgarishlaringiz tiklandi. Kerak bo'lsa «💾 Saqlash» ni bosing."); }, 300);
+  touch(); drawForm(); reloadPhone();
+}
+</script>
+</body>
+</html>
