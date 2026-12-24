@@ -741,12 +741,12 @@ function shareText(title, text) {
 function shareFile() {
   saveCur();
   var name = S.cur[S.mode];
-  shareText('CodeLab: ' + name, '📄 ' + name + '\n\n' + S.files[S.mode][name]);
+  shareText('CodeLab: ' + name, (studentName() ? '👤 ' + studentName() + '\n' : '') + lessonInfo() + '\n\n📄 ' + name + '\n\n' + S.files[S.mode][name]);
 }
 function shareProject() {
   saveCur();
   var fs = S.files[S.mode];
-  shareText('CodeLab loyiham', Object.keys(fs).map(function (n) { return '📄 ' + n + '\n' + '─'.repeat(20) + '\n' + fs[n]; }).join('\n\n'));
+  shareText('CodeLab loyiham', (studentName() ? '👤 ' + studentName() + '\n' : '') + lessonInfo() + '\n\n' + Object.keys(fs).map(function (n) { return '📄 ' + n + '\n' + '─'.repeat(20) + '\n' + fs[n]; }).join('\n\n'));
 }
 function downloadBlob(blob, name) {
   var a = document.createElement('a'), url = URL.createObjectURL(blob);
@@ -4666,14 +4666,21 @@ function resultText(name, withCode) {
     '📊 CodeLab: ' + nums.length + ' / ' + all + ' dars bajarildi',
     '🌐 Frontend: ' + byM.F[0] + '/' + byM.F[1] + '   🐍 Python: ' + byM.B[0] + '/' + byM.B[1],
     '✅ Bajarilganlar: ' + (nums.length ? ranges(nums) : "hali yo'q")];
-  var l = curLesson();
-  if (l) t.push('📘 Hozir: ' + (lessonIndex(l.id) + 1) + '-dars — ' + l.title + (done[l.id] ? ' ✅' : ' (yechilmoqda)'));
+  t.push('', lessonInfo(done));
   if (withCode) {
     var f = S.cur[S.mode], code = S.files[S.mode][f] || '';
     if (code.length > 2500) code = code.slice(0, 2500) + '\n… (davomi ZIP faylda)';
     t.push('', '📄 ' + f + ':', code);
   }
   return t.join('\n');
+}
+// Qaysi topshiriq ustida ishlayotgani — ustoz kodni qaysi savolga yozilganini bilsin.
+function lessonInfo(done) {
+  var l = curLesson();
+  if (!l) return '📝 Topshiriq: erkin mashq (darsdan tashqari, ' + (S.mode === 'F' ? 'Frontend' : 'Python') + ')';
+  done = done || readDone();
+  return '📘 ' + (lessonIndex(l.id) + 1) + '-dars (' + l.group + '): ' + l.title + (done[l.id] ? ' — ✅ yechildi' : ' — ⏳ hali yechilmagan') +
+    '\n❓ Topshiriq:\n' + String(l.task || '').trim();
 }
 function openTelegram(text) {
   var url = 'https://t.me/share/url?url=' + encodeURIComponent(location.origin + location.pathname) + '&text=' + encodeURIComponent(text);

@@ -1,6 +1,6 @@
 // CodeLab — internetsiz ishlash uchun kesh.
 // Fayllarni yangilaganingda VERSION ni o'zgartir (v1 -> v2), shunda eski kesh tozalanadi.
-var VERSION = 'codelab-v4';
+var VERSION = 'codelab-v5';
 var FILES = [
   './',
   'index.html',
